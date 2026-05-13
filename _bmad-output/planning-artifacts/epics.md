@@ -42,7 +42,7 @@ NFR7: Mantenibilidad: El 100% de los datos del usuario y la estructura del conte
 
 ### Requisitos Adicionales
 
-- Plantilla de Inicio: Usar el Keystatic Official Astro Starter (`npm create @keystatic@latest`) para la Epic 1 Story 1.
+- Plantilla de Inicio: Usar el Keystatic Official Astro Starter (`pnpm create @keystatic@latest`) para la Epic 1 Story 1.
 - Arquitectura de Datos: Usar Colecciones de Contenido de Astro con Zod para validación estricta.
 - Validación de Esquemas: Regex estricto en Zod para asegurar que los medios solo apunten a cloudinary.com o framerate.tv.
 - Abstracción de Medios de Keystatic: Keystatic solo guarda el `public_id` o `id`, no las URLs completas.
@@ -374,7 +374,7 @@ El Administrador de sistemas asegura que la web siempre esté activa, que cada p
 
 **Criterios de Aceptación:**
 
-**Dado** el entorno de desarrollo local (`npm run dev`)
+**Dado** el entorno de desarrollo local (`pnpm run dev`)
 **Cuando** Keystatic arranca
 **Entonces** funciona en modo `storage: 'local'`, leyendo y escribiendo directamente en el disco
 

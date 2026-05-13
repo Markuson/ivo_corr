@@ -60,8 +60,8 @@ Frontend Web (Static Site Generation / Astro) based on project requirements anal
 
 ### Starter Options Considered
 
-1. **Astro + Keystatic Starter (`npm create @keystatic@latest`)**: This official starter template directly integrates Keystatic into an Astro project, pre-configuring the `keystatic.config.ts`, Tailwind CSS, and necessary integrations (React and Markdoc).
-2. **Blank Astro Starter (`npm create astro@latest`)**: A completely empty Astro project where we would manually install `@keystatic/astro`, configure Markdoc, and set up Tailwind.
+1. **Astro + Keystatic Starter (`pnpm create @keystatic@latest`)**: This official starter template directly integrates Keystatic into an Astro project, pre-configuring the `keystatic.config.ts`, Tailwind CSS, and necessary integrations (React and Markdoc).
+2. **Blank Astro Starter (`pnpm create astro@latest`)**: A completely empty Astro project where we would manually install `@keystatic/astro`, configure Markdoc, and set up Tailwind.
 
 ### Selected Starter: Keystatic Official Astro Starter
 
@@ -71,7 +71,7 @@ Given that the architecture strictly relies on Astro and Keystatic to achieve th
 **Initialization Command:**
 
 ```bash
-npm create @keystatic@latest ./
+pnpm create @keystatic@latest ./
 # Durante los prompts interactivos, se selecciona "Astro" y "Tailwind"
 ```
 
