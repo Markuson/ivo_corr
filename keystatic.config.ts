@@ -1,4 +1,5 @@
 import { config, singleton, collection, fields } from '@keystatic/core';
+import { cloudinaryField } from './src/components/admin/cloudinary-field';
 
 export default config({
   // Use 'local' in development to avoid consuming GitHub API quota.
@@ -85,7 +86,7 @@ export default config({
 
         // --- Primary media (framerate.tv) ---
         // ARCHITECTURE: Store only the framerate.tv video ID (not full URL).
-        // The component assembles the embed URL: https://app.framerate.tv/videos/{framerateId}
+        // The component assembles: https://app.framerate.tv/videos/{framerateId}
         framerateId: fields.text({
           label: 'framerate.tv Video ID',
           description:
@@ -94,33 +95,43 @@ export default config({
         }),
 
         // --- Static thumbnail (WebP/JPG/PNG) ---
-        // ARCHITECTURE: Store only the Cloudinary public_id (not full URL).
-        // The component assembles: https://res.cloudinary.com/{cloud}/{public_id}
-        // TODO Story 1.4: This plain text field will gain a custom CloudinaryUploadField
-        // React component that uploads directly to Cloudinary and captures the public_id.
-        thumbnailId: fields.text({
-          label: 'Thumbnail Cloudinary ID',
+        // STORY 1.4: Uses the CloudinaryUploadField for direct browser-to-Cloudinary upload.
+        // OPTIONAL: If not set, the frontend renders a default fallback image.
+        // ARCHITECTURE: Stores only Cloudinary public_id — never a full URL.
+        thumbnailId: cloudinaryField({
+          label: 'Project Thumbnail',
           description:
-            'The Cloudinary public_id of the static thumbnail image (e.g. "portfolio/my-project-thumb"). Do NOT paste the full URL.',
-          validation: { isRequired: true, length: { min: 1, max: 300 } },
+            'Upload the static thumbnail image (JPG, WebP or PNG, max 15MB). ' +
+            'If not set, a default placeholder will be shown on the site.',
+          folder: 'portfolio/thumbnails',
+          formats: ['jpg', 'jpeg', 'png', 'webp'],
+          maxFileSize: 15 * 1024 * 1024, // 15MB
+          required: false, // Optional — frontend has a fallback
         }),
 
         // --- Hover / gallery GIF array ---
-        // ARCHITECTURE: Array of Cloudinary public_ids for animated GIFs.
-        // TODO Story 1.4: Each item in this array will use a custom CloudinaryUploadField
-        // React component — Ivan drags GIF → uploads to Cloudinary → public_id stored.
+        // STORY 1.4: Each GIF uses CloudinaryUploadField for direct upload.
+        // ARCHITECTURE: Array of Cloudinary public_ids — never full URLs.
         // Max file size: 15MB enforced by the Cloudinary Upload Widget.
         gifIds: fields.array(
-          fields.text({
-            label: 'GIF Cloudinary ID',
-            description: 'Cloudinary public_id of an animated GIF (e.g. "portfolio/my-project-hover").',
-            validation: { isRequired: true, length: { min: 1, max: 300 } },
+          cloudinaryField({
+            label: 'GIF',
+            description: 'Upload an animated GIF (max 15MB). Use framerate.tv for larger videos.',
+            folder: 'portfolio/gifs',
+            formats: ['gif'],
+            maxFileSize: 15 * 1024 * 1024, // 15MB
+            required: true,
           }),
           {
-            label: 'Hover GIFs (Cloudinary IDs)',
+            label: 'Hover GIFs',
             description:
-              'Add the Cloudinary public_id for each animated GIF. Max file size: 15MB per GIF. Use framerate.tv for larger video files.',
-            itemLabel: (props) => props.fields.value.value || 'GIF ID',
+              'Add animated GIFs that play on hover in the portfolio grid. ' +
+              'Each GIF is uploaded directly to Cloudinary (max 15MB each).',
+            itemLabel: (props) => {
+              // @ts-expect-error – custom field value access
+              const val = props.fields.value as string | null;
+              return val ? `GIF: ${val}` : 'New GIF (not yet uploaded)';
+            },
           },
         ),
 

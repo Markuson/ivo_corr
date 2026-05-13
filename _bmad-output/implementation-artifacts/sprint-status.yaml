@@ -46,7 +46,7 @@ development_status:
   1-1-inicializacion-de-la-arquitectura-base-y-autenticacion: review
   1-2-configuracion-del-perfil-global-about-me: review
   1-3-esquema-de-datos-para-proyectos-cms-colecciones-multimedios: review
-  1-4-previsualizador-multimedia-personalizado-admin-ui: ready-for-dev
+  1-4-previsualizador-multimedia-personalizado-admin-ui: review
   epic-1-retrospective: optional
   epic-2: in-progress
   2-1-sistema-de-diseno-base-y-theme-switcher: ready-for-dev

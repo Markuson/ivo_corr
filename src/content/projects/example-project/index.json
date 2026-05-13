@@ -4,7 +4,7 @@
   "client": "Brand Name",
   "year": 2024,
   "framerateId": "placeholder-video-id",
-  "thumbnailId": "portfolio/placeholder-thumb",
+  "thumbnailId": null,
   "gifIds": [],
   "intro": "Extended description of the creative process and concept behind this project.",
   "order": 1

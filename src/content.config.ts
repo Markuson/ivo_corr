@@ -85,8 +85,9 @@ const projects = defineCollection({
     // Primary media — framerate.tv ID only
     framerateId: framerateId.optional(),
 
-    // Static thumbnail — Cloudinary public_id only (required)
-    thumbnailId: cloudinaryId,
+    // Static thumbnail — Cloudinary public_id only (OPTIONAL — frontend has a fallback)
+    // Story 1.4: Uploaded directly to Cloudinary via the custom upload widget in Keystatic.
+    thumbnailId: cloudinaryId.nullable().optional(),
 
     // Hover/gallery GIFs — array of Cloudinary public_ids
     // FR1.8: Each GIF must be ≤ 15MB — enforced at upload level in Keystatic.
