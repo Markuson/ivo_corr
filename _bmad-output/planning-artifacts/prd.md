@@ -16,13 +16,13 @@ classification:
 
 ## Executive Summary
 
-ivocorr is a bespoke, zero-cost portfolio platform designed specifically for high-caliber freelance motion animators. It solves the tension between needing a fast, agency-quality visual presentation and the ongoing financial burden of subscription website builders. By decoupling the content management from traditional database hosting, it provides a distraction-free, visually tailored environment for artists to display their work, while optimizing the viewing experience for potential clients looking to evaluate their creative capabilities and hire their services.
+Ivan is a bespoke, zero-cost portfolio platform designed and built specifically for Ivan, a freelance motion animator. It solves the tension between his need for a fast, agency-quality visual presentation and the ongoing financial burden of subscription website builders. By decoupling the content management from traditional database hosting, it provides a distraction-free, visually tailored environment for Ivan to display his work, while optimizing the viewing experience for potential clients looking to evaluate his creative capabilities and hire his services.
 
 ### What Makes This Special
 
 The platform delivers complete ownership and personalized aesthetic control without the recurring costs of platforms like Webflow or Adobe Portfolio.
 
-The core architectural insight is that high-performance motion portfolios do not require expensive server infrastructure. By combining static site generation (Astro) with external video encoding (framerate.tv) and a Git-backed headless CMS (Keystatic), the platform achieves instantaneous load times and secure content persistence at zero monthly cost. Furthermore, the UI is hyper-optimized for the Potential Client persona: static thumbnails load instantly, and heavy GIFs (via Cloudinary) only load on hover, presenting a seamless and immersive showcase of the animator's creativity without distraction.
+The core architectural insight is that high-performance motion portfolios do not require expensive server infrastructure. By combining static site generation (Astro) with external video encoding (framerate.tv) and a Git-backed headless CMS (Keystatic), the platform achieves instantaneous load times and secure content persistence at zero monthly cost. Furthermore, the UI is hyper-optimized for the Potential Client persona: static thumbnails load instantly, and heavy GIFs (via Cloudinary) only load on hover, presenting a seamless and immersive showcase of Ivan's creativity without distraction.
 
 ## Project Classification
 
@@ -37,10 +37,10 @@ The core architectural insight is that high-performance motion portfolios do not
 - **Zero-Latency Playback:** The visitor experiences immediate, frictionless playback of motion work.
 - **Creative Immersion:** The visitor is immediately immersed in the artist's creative capabilities and visual style without distraction, encouraging them to reach out for freelance assignments.
 
-### Business Success (The Motion Animator / Client)
-- **Cost Elimination:** The client achieves a $0 monthly hosting run-rate by eliminating subscription website builders.
-- **Bespoke Differentiation:** The client possesses a completely personalized portfolio design that stands out from template-driven platforms, elevating their professional brand.
-- **Frictionless Management:** The client can update their portfolio quickly and safely, without dealing with code or complex Markdown formatting.
+### Business Success (Ivan / The Client)
+- **Cost Elimination:** Ivan achieves a $0 monthly hosting run-rate by eliminating subscription website builders.
+- **Bespoke Differentiation:** Ivan possesses a completely personalized portfolio design that stands out from template-driven platforms, elevating his professional brand.
+- **Frictionless Management:** Ivan can update his portfolio quickly and safely, without dealing with code or complex Markdown formatting.
 
 ### Technical Success
 - **High-Performance Delivery:** The website is statically generated, ensuring near-instantaneous load times and maximum scalability.
@@ -48,19 +48,19 @@ The core architectural insight is that high-performance motion portfolios do not
 
 ### Measurable Outcomes
 - Page load speed consistently scores 90+ on Google Lighthouse.
-- The client successfully publishes their first piece of content independently via the Keystatic admin panel without requiring technical support from the developer.
+- Ivan successfully publishes his first piece of content independently via the Keystatic admin panel without requiring technical support from the developer.
 
 ## Project Scoping & Phased Development
 
 ### MVP Strategy & Philosophy
-**MVP Approach:** An "Experience MVP." The priority is delivering a flawless, premium visual experience for the Potential Client visitor and a frictionless, zero-code editing experience for the Animator, rather than building complex backend features.
+**MVP Approach:** An "Experience MVP." The priority is delivering a flawless, premium visual experience for the Potential Client visitor and a frictionless, zero-code editing experience for Ivan, rather than building complex backend features.
 **Resource Requirements:** 1 Frontend/CMS Developer (Marc) and 1 UX/UI Designer (providing Figma files).
 
 ### Phase 1: MVP Feature Set
 **Core User Journeys Supported:**
-- Journey 1: The Freelance Motion Animator (Adding a project via Keystatic)
+- Journey 1: Ivan (Adding a project via Keystatic)
 - Journey 2: The Potential Client (Viewing the portfolio and hovering for motion previews)
-- Journey 3: The Animator Edge Case (Being blocked from uploading files >15MB)
+- Journey 3: Ivan Edge Case (Being blocked from uploading files >15MB)
 
 **Must-Have Capabilities:**
 - Statically generated Astro frontend matching Figma designs.
@@ -82,29 +82,29 @@ The core architectural insight is that high-performance motion portfolios do not
 
 ## User Journeys
 
-### Journey 1: The Freelance Motion Animator (The Client / Editor) - The Happy Path
-**Situation:** The Animator just finished a highly creative C4D render for a major brand. They want it on their portfolio *now* to showcase their artistic capability before pitching a new client tomorrow.
-**Action:** They go to the CMS admin panel (`/keystatic`) and log in via GitHub OAuth. They click "New Project". 
-**Climax:** The CMS interface is perfectly tailored to them. They paste their framerate.tv main video link, drag and drop 3 looping GIFs for the gallery, write a short, punchy description about the creative concept, and click "Save".
-**Resolution:** Within 2 minutes, the static site generator rebuilds the site. They refresh their live portfolio and the new project is beautifully integrated into their custom layout defined by the Figma designs. They feel empowered and fully in control of their brand without touching any code.
+### Journey 1: Ivan (The Client / Editor) - The Happy Path
+**Situation:** Ivan just finished a highly creative C4D render for a major brand. He wants it on his portfolio *now* to showcase his artistic capability before pitching a new client tomorrow.
+**Action:** He goes to the CMS admin panel (`/keystatic`) and logs in via GitHub OAuth. He clicks "New Project". 
+**Climax:** The CMS interface is perfectly tailored to him. He pastes his framerate.tv main video link, drags and drops 3 looping GIFs for the gallery, writes a short, punchy description about the creative concept, and clicks "Save".
+**Resolution:** Within 2 minutes, the static site generator rebuilds the site. He refreshes his live portfolio and the new project is beautifully integrated into his custom layout defined by the Figma designs. He feels empowered and fully in control of his brand without touching any code.
 
 ### Journey 2: The Potential Client (The Priority Visitor)
-**Situation:** A creative director at an agency needs a freelance motion designer with a specific, high-end aesthetic for an upcoming campaign. They receive a link to the Animator's portfolio.
+**Situation:** A creative director at an agency needs a freelance motion designer with a specific, high-end aesthetic for an upcoming campaign. They receive a link to Ivan's portfolio.
 **Action:** They open the site on their laptop. 
 **Climax:** The page loads instantaneously. They see a stunning, bespoke visual layout that perfectly matches the provided Figma designs. As they interact with the project layout, the high-quality GIFs or videos play seamlessly, showcasing the motion dynamics.
 **Resolution:** Completely immersed in the creativity and quality of the work, and impressed by the premium feel of the site, they easily locate the contact information and send an email inquiring about availability for their new assignment.
 
-### Journey 3: The Animator (Editor) - The Edge Case (File Size Error)
-**Situation:** The Animator is rushing to update their portfolio and accidentally tries to upload a massive 150MB `.mp4` file directly into the GIF gallery field via Keystatic.
-**Action:** They drag the massive file into the image uploading field.
-**Climax:** Before they can even hit "Save", the Keystatic UI immediately rejects the file with a clear, friendly error message: *"File too large. Please upload optimized GIFs under 15MB. For large videos, use framerate.tv."*
-**Resolution:** The Animator is prevented from breaking their Git repository or blowing up their LFS quota. They convert the file, upload the correct format, and proceed successfully.
+### Journey 3: Ivan (Editor) - The Edge Case (File Size Error)
+**Situation:** Ivan is rushing to update his portfolio and accidentally tries to upload a massive 150MB `.mp4` file directly into the GIF gallery field via Keystatic.
+**Action:** He drags the massive file into the image uploading field.
+**Climax:** Before he can even hit "Save", the Keystatic UI immediately rejects the file with a clear, friendly error message: *"File too large. Please upload optimized GIFs under 15MB. For large videos, use framerate.tv."*
+**Resolution:** Ivan is prevented from breaking his Git repository or blowing up his LFS quota. He converts the file, uploads the correct format, and proceeds successfully.
 
 ### Journey 4: The Developer / Admin
-**Situation:** The client’s portfolio has been running smoothly for a year, but a major security patch is released for Astro.
+**Situation:** Ivan's portfolio has been running smoothly for a year, but a major security patch is released for Astro.
 **Action:** The developer pulls the latest repository directly from GitHub.
-**Climax:** Because the content (Markdown/Markdoc files) is completely decoupled from the Astro framework logic, the developer can update NPM packages and test the core architecture locally without disrupting the client's content or needing to download a messy database dump.
-**Resolution:** The developer pushes the framework update. The site rebuilds, staying secure and fast, all without the client ever knowing maintenance occurred.
+**Climax:** Because the content (Markdown/Markdoc files) is completely decoupled from the Astro framework logic, the developer can update NPM packages and test the core architecture locally without disrupting Ivan's content or needing to download a messy database dump.
+**Resolution:** The developer pushes the framework update. The site rebuilds, staying secure and fast, all without Ivan ever knowing maintenance occurred.
 
 ## Web Application Specific Requirements
 
@@ -120,14 +120,14 @@ The core architectural insight is that high-performance motion portfolios do not
 
 ## Functional Requirements
 
-### 1. Content Management (The Editor)
-- **FR1.1:** The Editor can log into the CMS via a third-party Identity Provider (GitHub OAuth).
-- **FR1.2:** The Editor can edit their global contact details and the "About Me" section text via the CMS.
-- **FR1.3:** The Editor can create, edit, and delete standard "Project" entries.
-- **FR1.4:** The Editor can input text content for a Project (Title, Description).
-- **FR1.5:** The Editor can upload static image files (WebP/JPG/PNG) to serve as project thumbnails.
-- **FR1.6:** The Editor can input a third-party video URL (framerate.tv) to act as the primary project media.
-- **FR1.7:** The Editor can upload animated GIF files to serve as hover-preview or gallery media.
+### 1. Content Management (Ivan / The Editor)
+- **FR1.1:** Ivan can log into the CMS via a third-party Identity Provider (GitHub OAuth).
+- **FR1.2:** Ivan can edit his global contact details and the "About Me" section text via the CMS.
+- **FR1.3:** Ivan can create, edit, and delete standard "Project" entries.
+- **FR1.4:** Ivan can input text content for a Project (Title, Description).
+- **FR1.5:** Ivan can upload static image files (WebP/JPG/PNG) to serve as project thumbnails.
+- **FR1.6:** Ivan can input a third-party video URL (framerate.tv) to act as the primary project media.
+- **FR1.7:** Ivan can upload animated GIF files to serve as hover-preview or gallery media.
 - **FR1.8:** The CMS must reject uploaded files that exceed a predefined file size limit (e.g., 15MB) with a clear error message.
 
 ### 2. Portfolio Presentation (The Visitor)
@@ -136,7 +136,7 @@ The core architectural insight is that high-performance motion portfolios do not
 - **FR2.3:** The Visitor can trigger motion playback (GIF or Video) by interacting with (e.g., hovering over) a project's static thumbnail.
 - **FR2.4:** The Visitor can click into a Project to view its dedicated detail page.
 - **FR2.5:** The Visitor can view the primary third-party video (framerate.tv) embedded on the Project detail page.
-- **FR2.6:** The Visitor can read the Editor's "About Me" bio and access contact information to initiate a hiring conversation.
+- **FR2.6:** The Visitor can read Ivan's "About Me" bio and access his contact information to initiate a hiring conversation.
 
 ### 3. System Operations (The Admin)
 - **FR3.1:** The Admin can trigger a static site rebuild when content is published or updated in the CMS.

@@ -44,8 +44,8 @@ story_location: _bmad-output/implementation-artifacts
 development_status:
   epic-1: in-progress
   1-1-inicializacion-de-la-arquitectura-base-y-autenticacion: review
-  1-2-configuracion-del-perfil-global-about-me: ready-for-dev
-  1-3-esquema-de-datos-para-proyectos-cms-colecciones-multimedios: ready-for-dev
+  1-2-configuracion-del-perfil-global-about-me: review
+  1-3-esquema-de-datos-para-proyectos-cms-colecciones-multimedios: review
   1-4-previsualizador-multimedia-personalizado-admin-ui: ready-for-dev
   epic-1-retrospective: optional
   epic-2: in-progress

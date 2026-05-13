@@ -1,0 +1,11 @@
+{
+  "title": "Example Project",
+  "description": "A showcase motion animation created for a major brand campaign.",
+  "client": "Brand Name",
+  "year": 2024,
+  "framerateId": "placeholder-video-id",
+  "thumbnailId": "portfolio/placeholder-thumb",
+  "gifIds": [],
+  "intro": "Extended description of the creative process and concept behind this project.",
+  "order": 1
+}

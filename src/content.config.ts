@@ -1,0 +1,110 @@
+import { z, defineCollection } from 'astro:content';
+
+// ---------------------------------------------------------------------------
+// VALIDATION HELPERS
+// ---------------------------------------------------------------------------
+
+/**
+ * Validates a Cloudinary public_id.
+ * Must not contain full URLs — only the public_id segment.
+ * Example valid: "portfolio/my-project-thumb"
+ * Example invalid: "https://res.cloudinary.com/..."
+ *
+ * ARCHITECTURE: Keystatic stores only the public_id. Components assemble URLs.
+ * This prevents vendor lock-in and keeps the content portable.
+ */
+const cloudinaryId = z
+  .string()
+  .min(1)
+  .max(300)
+  .refine((val) => !val.startsWith('http'), {
+    message: 'Must be a Cloudinary public_id, not a full URL.',
+  });
+
+/**
+ * Validates a framerate.tv video ID.
+ * Must not contain full URLs — only the video identifier.
+ * Example valid: "abc123xyz"
+ * Example invalid: "https://app.framerate.tv/videos/abc123xyz"
+ *
+ * ARCHITECTURE: Components assemble the embed URL from this ID.
+ */
+const framerateId = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine((val) => !val.startsWith('http'), {
+    message: 'Must be a framerate.tv video ID, not a full URL.',
+  });
+
+// ---------------------------------------------------------------------------
+// COLLECTIONS
+// ---------------------------------------------------------------------------
+
+/**
+ * Global Settings — backed by the Keystatic `globalSettings` singleton.
+ * Physical path: src/content/global-settings/index.json
+ * Access pattern: await getEntry('global-settings', 'index')
+ *
+ * NOTE: Collection key must match directory name exactly (with hyphen).
+ */
+const globalSettings = defineCollection({
+  type: 'data',
+  schema: z.object({
+    name: z.string().min(2).max(100),
+    role: z.string().min(2).max(120),
+    bio: z.string().min(10).max(2000),
+    email: z.string().email(),
+    linkedinUrl: z.string().url().nullable().optional(),
+    instagramUrl: z.string().url().nullable().optional(),
+    vimeoUrl: z.string().url().nullable().optional(),
+  }),
+});
+
+/**
+ * Projects collection — backed by the Keystatic `projects` collection.
+ * Physical path: src/content/projects/{slug}/index.json
+ * Access pattern: await getCollection('projects')
+ *
+ * KEY ARCHITECTURE DECISIONS:
+ * - framerateId: stores only the video ID, not the full embed URL
+ * - thumbnailId: stores only the Cloudinary public_id, not the full CDN URL
+ * - gifIds: array of Cloudinary public_ids for hover/gallery GIFs
+ * - No URL fields — components are responsible for URL construction
+ * - Zod validates that no field accidentally contains a full URL
+ */
+const projects = defineCollection({
+  type: 'data',
+  schema: z.object({
+    // Core fields
+    title: z.string().min(2).max(120),
+    description: z.string().min(10).max(500),
+    client: z.string().max(120).optional(),
+    year: z.number().int().min(2000).max(2099).optional(),
+
+    // Primary media — framerate.tv ID only
+    framerateId: framerateId.optional(),
+
+    // Static thumbnail — Cloudinary public_id only (required)
+    thumbnailId: cloudinaryId,
+
+    // Hover/gallery GIFs — array of Cloudinary public_ids
+    // FR1.8: Each GIF must be ≤ 15MB — enforced at upload level in Keystatic.
+    // Zod validates the ID format; file size is enforced by Keystatic's fields.image config.
+    gifIds: z.array(cloudinaryId).default([]),
+
+    // Optional extended description for detail page
+    intro: z.string().max(3000).optional(),
+
+    // Display ordering in the grid
+    order: z.number().int().default(100),
+  }),
+});
+
+// ---------------------------------------------------------------------------
+// EXPORTS
+// ---------------------------------------------------------------------------
+export const collections = {
+  'global-settings': globalSettings,
+  projects,
+};
