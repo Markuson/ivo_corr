@@ -1,5 +1,5 @@
 # generated: 2026-05-13
-# last_updated: 2026-05-13
+# last_updated: 2026-05-14
 # project: ivocorr
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-05-13
-last_updated: 2026-05-13
+last_updated: 2026-05-14
 project: ivocorr
 project_key: NOKEY
 tracking_system: file-system
@@ -60,7 +60,7 @@ development_status:
   3-3-navegacion-global-de-retorno-back: ready-for-dev
   epic-3-retrospective: optional
   epic-4: in-progress
-  4-1-pipeline-de-despliegue-estatico-en-vercel: ready-for-dev
+  4-1-pipeline-de-despliegue-estatico-en-vercel: review
   4-2-optimizacion-de-edge-cdn-y-cache-local: ready-for-dev
   4-3-configuracion-de-entorno-de-desarrollo-desacoplado: ready-for-dev
   epic-4-retrospective: optional

@@ -1,8 +1,15 @@
 /**
  * CloudinaryUploadField — Custom Keystatic BasicFormField
  *
- * This file implements a fully custom Keystatic field using the BasicFormField API.
- * It embeds the official Cloudinary Upload Widget (loaded from CDN — no npm package).
+ * This file implements a fully custom Keystatic field that uploads files
+ * directly to Cloudinary via the unsigned upload REST API (no widget SDK).
+ *
+ * Using the Cloudinary Upload Widget was abandoned because Keystatic wraps
+ * its admin UI in a React Aria FocusScope that intercepts all pointer events
+ * outside its boundary — the widget popup lives outside that boundary, so
+ * clicks inside it were swallowed by Keystatic.
+ *
+ * Direct fetch upload has no external UI, so there is no FocusTrap conflict.
  *
  * ARCHITECTURE RULES:
  * - This component is ONLY used inside the /keystatic admin routes (React territory).
@@ -15,21 +22,11 @@
  *   thumbnailId: cloudinaryField({ label: 'Thumbnail', folder: 'portfolio/thumbnails' }),
  */
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-
-/** Shape of the Cloudinary Upload Widget result info object. */
-interface CloudinaryUploadResult {
-  public_id: string;
-  secure_url: string;
-  format: string;
-  bytes: number;
-  width: number;
-  height: number;
-}
 
 /** Options for creating a cloudinaryField. */
 export interface CloudinaryFieldOptions {
@@ -37,7 +34,7 @@ export interface CloudinaryFieldOptions {
   description?: string;
   /** Cloudinary folder to upload into, e.g. "portfolio/thumbnails" */
   folder?: string;
-  /** Accepted file formats. Defaults to gif, jpg, jpeg, png, webp. */
+  /** Accepted MIME types or extensions shown in the file picker. */
   formats?: string[];
   /** Max file size in bytes. Defaults to 15MB. */
   maxFileSize?: number;
@@ -46,47 +43,30 @@ export interface CloudinaryFieldOptions {
 }
 
 // ---------------------------------------------------------------------------
-// Extend Window type for the Cloudinary Widget global
-// ---------------------------------------------------------------------------
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    cloudinary?: any;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Cloudinary Widget Script Loader (singleton — loads once per page)
-// ---------------------------------------------------------------------------
-
-let scriptLoadPromise: Promise<void> | null = null;
-
-function loadCloudinaryScript(): Promise<void> {
-  if (scriptLoadPromise) return scriptLoadPromise;
-
-  scriptLoadPromise = new Promise<void>((resolve, reject) => {
-    if (window.cloudinary) {
-      resolve();
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://upload-widget.cloudinary.com/global/all.js';
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Cloudinary Upload Widget script.'));
-    document.head.appendChild(script);
-  });
-
-  return scriptLoadPromise;
-}
-
-// ---------------------------------------------------------------------------
 // Helper: Reconstruct preview URL from public_id
 // ---------------------------------------------------------------------------
 function buildPreviewUrl(publicId: string, cloudName: string): string {
-  // Animated GIFs are resource_type=image in Cloudinary.
-  // For thumbnails (jpg/webp/png) and GIFs alike, use /image/upload/.
   return `https://res.cloudinary.com/${cloudName}/image/upload/w_400,q_auto,f_auto/${publicId}`;
+}
+
+// ---------------------------------------------------------------------------
+// Helper: formats array → accept attribute string for <input type="file">
+// e.g. ['gif','jpg','png'] → 'image/gif,image/jpeg,image/png'
+// ---------------------------------------------------------------------------
+const MIME_MAP: Record<string, string> = {
+  gif: 'image/gif',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+};
+
+function formatsToAccept(formats: string[]): string {
+  const mimes = [...new Set(formats.map((f) => MIME_MAP[f.toLowerCase()] ?? `image/${f}`))];
+  return mimes.join(',');
 }
 
 // ---------------------------------------------------------------------------
@@ -117,105 +97,93 @@ function UploadFieldInput({
   required,
   forceValidation,
 }: UploadFieldInputProps) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const widgetRef = useRef<unknown>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(() => {
+    const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+    return value && cloudName ? buildPreviewUrl(value, cloudName) : null;
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+  const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME as string | undefined;
+  const uploadPreset = import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET as string | undefined;
 
-  // Build preview URL whenever value changes
-  useEffect(() => {
-    if (value && cloudName) {
-      setPreviewUrl(buildPreviewUrl(value, cloudName));
-    } else {
-      setPreviewUrl(null);
-    }
-  }, [value, cloudName]);
+  const handleFileChange = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
 
-  const openWidget = useCallback(async () => {
-    setError(null);
+      setError(null);
 
-    if (!cloudName || !uploadPreset) {
-      setError(
-        'Missing Cloudinary configuration. Set PUBLIC_CLOUDINARY_CLOUD_NAME and PUBLIC_CLOUDINARY_UPLOAD_PRESET in your .env file.',
-      );
-      return;
-    }
+      // Client-side size guard
+      if (file.size > maxFileSize) {
+        setError(
+          `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed: ${(maxFileSize / 1024 / 1024).toFixed(0)} MB.`,
+        );
+        // Reset the input so the user can try again
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
 
-    setIsLoading(true);
+      if (!cloudName || !uploadPreset) {
+        setError(
+          'Missing Cloudinary configuration. Set PUBLIC_CLOUDINARY_CLOUD_NAME and PUBLIC_CLOUDINARY_UPLOAD_PRESET in your .env file.',
+        );
+        return;
+      }
 
-    try {
-      await loadCloudinaryScript();
-    } catch {
-      setError('Failed to load Cloudinary upload widget. Check your internet connection.');
-      setIsLoading(false);
-      return;
-    }
+      setIsUploading(true);
+      setProgress(0);
 
-    setIsLoading(false);
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', uploadPreset);
+        formData.append('folder', folder);
 
-    if (!window.cloudinary) {
-      setError('Cloudinary widget unavailable.');
-      return;
-    }
+        // Use XMLHttpRequest so we can track upload progress
+        const result = await new Promise<{ public_id: string }>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`);
 
-    // Create widget if not already created, or open existing one
-    if (!widgetRef.current) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      widgetRef.current = (window.cloudinary as any).createUploadWidget(
-        {
-          cloudName,
-          uploadPreset,
-          folder,
-          sources: ['local', 'url', 'camera'],
-          multiple: false,
-          clientAllowedFormats: formats,
-          maxFileSize, // in bytes
-          resourceType: 'image', // Cloudinary treats animated GIFs as image type
-          showAdvancedOptions: false,
-          cropping: false,
-          showSkipCropButton: false,
-          styles: {
-            palette: {
-              window: '#1a1a2e',
-              windowBorder: '#333355',
-              tabIcon: '#7c7cff',
-              menuIcons: '#aaaacc',
-              textDark: '#ffffff',
-              textLight: '#aaaacc',
-              link: '#7c7cff',
-              action: '#5555dd',
-              inactiveTabIcon: '#555577',
-              error: '#ff4444',
-              inProgress: '#7c7cff',
-              complete: '#33dd88',
-              sourceBg: '#111128',
-            },
-          },
-        },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (uploadError: any, result: any) => {
-          if (uploadError) {
-            console.error('[Cloudinary] Upload error:', uploadError);
-            setError(String(uploadError?.message || 'Upload failed.'));
-            return;
-          }
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              setProgress(Math.round((ev.loaded / ev.total) * 100));
+            }
+          };
 
-          if (result.event === 'success') {
-            const info = result.info as CloudinaryUploadResult;
-            // Store ONLY the public_id — never the full URL.
-            onChange(info.public_id);
-            setPreviewUrl(buildPreviewUrl(info.public_id, cloudName));
-          }
-        },
-      );
-    }
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              resolve(JSON.parse(xhr.responseText));
+            } else {
+              try {
+                const body = JSON.parse(xhr.responseText);
+                reject(new Error(body?.error?.message ?? `Upload failed (HTTP ${xhr.status})`));
+              } catch {
+                reject(new Error(`Upload failed (HTTP ${xhr.status})`));
+              }
+            }
+          };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (widgetRef.current as any).open();
-  }, [cloudName, uploadPreset, folder, formats, maxFileSize, onChange]);
+          xhr.onerror = () => reject(new Error('Network error during upload.'));
+          xhr.send(formData);
+        });
+
+        // Store only the public_id, never the full URL
+        onChange(result.public_id);
+        setPreviewUrl(buildPreviewUrl(result.public_id, cloudName));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Upload failed.');
+      } finally {
+        setIsUploading(false);
+        setProgress(0);
+        // Reset file input so the same file can be re-selected if needed
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      }
+    },
+    [cloudName, uploadPreset, folder, maxFileSize, onChange],
+  );
 
   const handleRemove = useCallback(() => {
     onChange(null);
@@ -223,25 +191,16 @@ function UploadFieldInput({
     setError(null);
   }, [onChange]);
 
+  const triggerPicker = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
   const isInvalid = forceValidation && required && !value;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        fontFamily: 'inherit',
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontFamily: 'inherit' }}>
       {/* Label */}
-      <label
-        style={{
-          fontSize: '14px',
-          fontWeight: '600',
-          color: isInvalid ? '#ff4444' : 'inherit',
-        }}
-      >
+      <label style={{ fontSize: '14px', fontWeight: '600', color: isInvalid ? '#ff4444' : 'inherit' }}>
         {label}
         {required && (
           <span style={{ color: '#ff4444', marginLeft: '4px' }} aria-hidden="true">
@@ -251,11 +210,9 @@ function UploadFieldInput({
       </label>
 
       {/* Description */}
-      {description && (
-        <p style={{ fontSize: '12px', color: '#888', margin: 0 }}>{description}</p>
-      )}
+      {description && <p style={{ fontSize: '12px', color: '#888', margin: 0 }}>{description}</p>}
 
-      {/* Preview area */}
+      {/* Preview */}
       {previewUrl && (
         <div
           style={{
@@ -263,19 +220,12 @@ function UploadFieldInput({
             borderRadius: '6px',
             overflow: 'hidden',
             maxWidth: '300px',
-            position: 'relative',
           }}
         >
           <img
             src={previewUrl}
             alt="Cloudinary preview"
-            style={{
-              display: 'block',
-              width: '100%',
-              height: 'auto',
-              maxHeight: '200px',
-              objectFit: 'cover',
-            }}
+            style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '200px', objectFit: 'cover' }}
             onError={() => setPreviewUrl(null)}
           />
           <div
@@ -293,7 +243,7 @@ function UploadFieldInput({
         </div>
       )}
 
-      {/* No preview — show empty state */}
+      {/* Empty state */}
       {!previewUrl && (
         <div
           style={{
@@ -309,39 +259,66 @@ function UploadFieldInput({
         </div>
       )}
 
+      {/* Progress bar */}
+      {isUploading && (
+        <div style={{ width: '100%', background: '#222', borderRadius: '4px', overflow: 'hidden', height: '6px' }}>
+          <div
+            style={{
+              height: '100%',
+              width: `${progress}%`,
+              background: '#5555dd',
+              transition: 'width 0.2s ease',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Hidden file input — lives inside the Keystatic FocusScope, so clicks work */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={formatsToAccept(formats)}
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+
       {/* Action buttons */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button
           type="button"
-          onClick={openWidget}
-          disabled={isLoading}
+          onClick={triggerPicker}
+          disabled={isUploading}
           style={{
             padding: '8px 16px',
             background: '#5555dd',
             color: '#fff',
             border: 'none',
             borderRadius: '4px',
-            cursor: isLoading ? 'not-allowed' : 'pointer',
+            cursor: isUploading ? 'not-allowed' : 'pointer',
             fontSize: '13px',
             fontWeight: '500',
-            opacity: isLoading ? 0.6 : 1,
+            opacity: isUploading ? 0.6 : 1,
           }}
         >
-          {isLoading ? 'Loading widget…' : value ? '↑ Replace file' : '↑ Upload to Cloudinary'}
+          {isUploading ? `Uploading… ${progress}%` : value ? '↑ Replace file' : '↑ Upload to Cloudinary'}
         </button>
 
         {value && (
           <button
             type="button"
             onClick={handleRemove}
+            disabled={isUploading}
             style={{
               padding: '8px 16px',
               background: 'transparent',
               color: '#ff4444',
               border: '1px solid #ff4444',
               borderRadius: '4px',
-              cursor: 'pointer',
+              cursor: isUploading ? 'not-allowed' : 'pointer',
               fontSize: '13px',
+              opacity: isUploading ? 0.6 : 1,
             }}
           >
             ✕ Remove
@@ -349,17 +326,11 @@ function UploadFieldInput({
         )}
       </div>
 
-      {/* Error message */}
-      {error && (
-        <p style={{ color: '#ff4444', fontSize: '12px', margin: 0 }}>{error}</p>
-      )}
+      {/* Error */}
+      {error && <p style={{ color: '#ff4444', fontSize: '12px', margin: 0 }}>{error}</p>}
 
       {/* Validation error */}
-      {isInvalid && (
-        <p style={{ color: '#ff4444', fontSize: '12px', margin: 0 }}>
-          This field is required.
-        </p>
-      )}
+      {isInvalid && <p style={{ color: '#ff4444', fontSize: '12px', margin: 0 }}>This field is required.</p>}
     </div>
   );
 }
@@ -369,7 +340,8 @@ function UploadFieldInput({
 // ---------------------------------------------------------------------------
 
 /**
- * Creates a custom Keystatic field that integrates the Cloudinary Upload Widget.
+ * Creates a custom Keystatic field that uploads files directly to Cloudinary
+ * via the unsigned upload REST API.
  *
  * The stored value is ONLY the Cloudinary `public_id` string (e.g. "portfolio/my-project-thumb").
  * Full URLs are never stored. Components construct URLs at render time.
@@ -387,7 +359,7 @@ export function cloudinaryField(options: CloudinaryFieldOptions) {
     description,
     folder = 'portfolio',
     formats = ['gif', 'jpg', 'jpeg', 'png', 'webp'],
-    maxFileSize = 15 * 1024 * 1024, // 15MB default
+    maxFileSize = 15 * 1024 * 1024, // 15 MB default
     required = false,
   } = options;
 
@@ -395,23 +367,19 @@ export function cloudinaryField(options: CloudinaryFieldOptions) {
     kind: 'form' as const,
     formKind: undefined,
 
-    /** Default value is null (no file uploaded) */
     defaultValue(): string | null {
       return null;
     },
 
-    /** Parse the stored JSON value back to our runtime type */
     parse(value: unknown): string | null {
       if (typeof value === 'string' && value.length > 0) return value;
       return null;
     },
 
-    /** Serialize our runtime value back to the stored JSON format */
     serialize(value: string | null): { value: unknown } {
       return { value: value ?? null };
     },
 
-    /** Validation: if required, value must be a non-empty string */
     validate(value: string | null): string | null {
       if (required && !value) {
         throw new Error(`${label} is required.`);
@@ -419,7 +387,6 @@ export function cloudinaryField(options: CloudinaryFieldOptions) {
       return value;
     },
 
-    /** Reader: how the value is exposed to Astro content collection readers */
     reader: {
       parse(value: unknown): string | null {
         if (typeof value === 'string' && value.length > 0) return value;
@@ -427,8 +394,12 @@ export function cloudinaryField(options: CloudinaryFieldOptions) {
       },
     },
 
-    /** The React component that renders the field UI in the Keystatic admin */
-    Input(props: { value: string | null; onChange: (v: string | null) => void; autoFocus: boolean; forceValidation: boolean }) {
+    Input(props: {
+      value: string | null;
+      onChange: (v: string | null) => void;
+      autoFocus: boolean;
+      forceValidation: boolean;
+    }) {
       return React.createElement(UploadFieldInput, {
         ...props,
         label,

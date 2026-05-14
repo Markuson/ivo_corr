@@ -4,9 +4,16 @@ import { cloudinaryField } from './src/components/admin/cloudinary-field';
 export default config({
   // Use 'local' in development to avoid consuming GitHub API quota.
   // In production (Vercel), override to 'github' via env vars.
-  storage: {
-    kind: 'local',
-  },
+  storage:
+    import.meta.env.MODE === 'production'
+      ? {
+          kind: 'github',
+          // Note: Replace with your actual GitHub repository owner/name
+          repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || 'owner/repo',
+        }
+      : {
+          kind: 'local',
+        },
 
   singletons: {
     globalSettings: singleton({
@@ -79,9 +86,10 @@ export default config({
           label: 'Client Name',
           description: 'Name of the client or brand this project was made for (optional).',
         }),
-        year: fields.integer({
+        year: fields.text({
           label: 'Year',
-          description: 'Year the project was completed.',
+          description: 'Year the project was completed (e.g. 2025).',
+          validation: { length: { min: 4, max: 4 }, pattern: { regex: /^[0-9]{4}$/, message: 'Must be a 4-digit year (e.g. 2025).' } },
         }),
 
         // --- Primary media (framerate.tv) ---
@@ -109,28 +117,53 @@ export default config({
           required: false, // Optional — frontend has a fallback
         }),
 
-        // --- Hover / gallery GIF array ---
-        // STORY 1.4: Each GIF uses CloudinaryUploadField for direct upload.
-        // ARCHITECTURE: Array of Cloudinary public_ids — never full URLs.
-        // Max file size: 15MB enforced by the Cloudinary Upload Widget.
-        gifIds: fields.array(
-          cloudinaryField({
-            label: 'GIF',
-            description: 'Upload an animated GIF (max 15MB). Use framerate.tv for larger videos.',
-            folder: 'portfolio/gifs',
-            formats: ['gif'],
-            maxFileSize: 15 * 1024 * 1024, // 15MB
-            required: true,
+        // --- Hover GIF (single GIF that plays on grid hover) ---
+        // Shown in the portfolio grid when the visitor hovers over this project.
+        // ARCHITECTURE: Stores only Cloudinary public_id — never a full URL.
+        hoverGifId: cloudinaryField({
+          label: 'Hover GIF',
+          description:
+            'Upload the animated GIF that plays when a visitor hovers over this project in the grid (max 15MB). ' +
+            'Keep it short and punchy — it is the first impression.',
+          folder: 'portfolio/hover',
+          formats: ['gif'],
+          maxFileSize: 15 * 1024 * 1024, // 15MB
+          required: false,
+        }),
+
+        // --- Mixed media gallery (images + GIFs, freely orderable) ---
+        // The editor can mix static images and animated GIFs in any order.
+        // ARCHITECTURE: Each item stores only the Cloudinary public_id — never full URLs.
+        mediaItems: fields.array(
+          fields.object({
+            type: fields.select({
+              label: 'Media Type',
+              description: 'Choose the type of media you are uploading.',
+              options: [
+                { label: 'Static Image (JPG / PNG / WebP)', value: 'image' },
+                { label: 'Animated GIF', value: 'gif' },
+              ],
+              defaultValue: 'image',
+            }),
+            publicId: cloudinaryField({
+              label: 'Upload file',
+              description: 'Upload directly to Cloudinary (max 15MB).',
+              folder: 'portfolio/gallery',
+              formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+              maxFileSize: 15 * 1024 * 1024, // 15MB
+              required: true,
+            }),
           }),
           {
-            label: 'Hover GIFs',
+            label: 'Media Gallery',
             description:
-              'Add animated GIFs that play on hover in the portfolio grid. ' +
-              'Each GIF is uploaded directly to Cloudinary (max 15MB each).',
+              'Add images (JPG/PNG/WebP) and animated GIFs. ' +
+              'Drag the items to reorder — this order is used on the detail page and for hover previews.',
             itemLabel: (props) => {
-              // @ts-expect-error – custom field value access
-              const val = props.fields.value as string | null;
-              return val ? `GIF: ${val}` : 'New GIF (not yet uploaded)';
+              const type = props.fields.type.value as string;
+              const id = props.fields.publicId.value as string | null;
+              const typeLabel = type === 'gif' ? 'GIF' : 'Image';
+              return id ? `${typeLabel}: ${id.split('/').pop()}` : `New ${typeLabel} (not uploaded yet)`;
             },
           },
         ),

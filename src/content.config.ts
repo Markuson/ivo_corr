@@ -80,7 +80,7 @@ const projects = defineCollection({
     title: z.string().min(2).max(120),
     description: z.string().min(10).max(500),
     client: z.string().max(120).optional(),
-    year: z.number().int().min(2000).max(2099).optional(),
+    year: z.coerce.number().int().min(2000).max(2099).optional(),
 
     // Primary media — framerate.tv ID only
     framerateId: framerateId.optional(),
@@ -89,10 +89,16 @@ const projects = defineCollection({
     // Story 1.4: Uploaded directly to Cloudinary via the custom upload widget in Keystatic.
     thumbnailId: cloudinaryId.nullable().optional(),
 
-    // Hover/gallery GIFs — array of Cloudinary public_ids
-    // FR1.8: Each GIF must be ≤ 15MB — enforced at upload level in Keystatic.
-    // Zod validates the ID format; file size is enforced by Keystatic's fields.image config.
-    gifIds: z.array(cloudinaryId).default([]),
+    // Single hover GIF — plays on grid hover (OPTIONAL)
+    hoverGifId: cloudinaryId.nullable().optional(),
+
+    // Mixed media gallery — images and GIFs, in editor-defined order
+    mediaItems: z.array(
+      z.object({
+        type: z.enum(['image', 'gif']),
+        publicId: cloudinaryId,
+      })
+    ).default([]),
 
     // Optional extended description for detail page
     intro: z.string().max(3000).optional(),
