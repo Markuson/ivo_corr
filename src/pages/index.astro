@@ -1,9 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroScrollMorph from '../components/HeroScrollMorph.astro';
+import LottieLoader from '../components/LottieLoader.astro';
+import { getCollection } from 'astro:content';
+
+const projects = await getCollection('projects');
+const heroProject = projects.sort((a, b) => a.data.order - b.data.order)[0];
+const heroVideoId = heroProject?.data.framerateId;
 ---
 
 <BaseLayout title="ivocorr — Motion Portfolio">
   <main>
-    <h1>ivocorr</h1>
+    <HeroScrollMorph>
+      <div slot="media">
+        <LottieLoader>
+          {
+            heroVideoId ? (
+              <iframe
+                src={`https://player.framerate.tv/embed/${heroVideoId}`}
+                allow="autoplay; fullscreen; picture-in-picture"
+                title="Hero video"
+              />
+            ) : (
+              <div class="hero-fallback" aria-hidden="true" />
+            )
+          }
+        </LottieLoader>
+      </div>
+      <h1 slot="overlay">ivocorr</h1>
+    </HeroScrollMorph>
   </main>
 </BaseLayout>

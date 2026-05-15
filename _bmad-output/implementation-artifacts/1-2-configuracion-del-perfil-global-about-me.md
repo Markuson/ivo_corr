@@ -19,7 +19,7 @@ As an Editor, I want to edit my contact details and biography in the CMS, so tha
 ### Architecture Compliance
 - **CRITICAL RULE:** Zero React in the client. Keystatic admin uses React, but Astro must not inject React into the public-facing site.
 - **CRITICAL RULE:** `output: 'static'` with Vercel adapter in `astro.config.mjs`.
-- **CRITICAL RULE:** Vanilla CSS only. No Tailwind.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. Evitar el uso de `@apply` en `<style>` a menos que sea para keyframes.
 - **CRITICAL RULE:** Media Fallback pattern (Video → GIF → SVG).
 
 ### Key Implementation Notes

@@ -21,7 +21,7 @@ As Ivan (the Editor), I want to create, edit, and delete projects attaching mult
 ### Architecture Compliance
 - **CRITICAL RULE:** Zero React in the client.
 - **CRITICAL RULE:** `output: 'static'` with Vercel adapter.
-- **CRITICAL RULE:** Vanilla CSS only.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. Evitar el uso de `@apply` en `<style>` a menos que sea para keyframes.
 - **ID Abstraction (CRITICAL):** Keystatic stores only `public_id` (Cloudinary) or video ID (framerate.tv). Components assemble full URLs. This is the core vendor lock-in prevention strategy.
 
 ### Key Implementation Notes

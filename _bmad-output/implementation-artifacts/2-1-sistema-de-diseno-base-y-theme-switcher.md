@@ -20,7 +20,7 @@ As a Visitante, I want to see a site with a premium design and the ability to to
 ### Architecture Compliance
 - **CRITICAL RULE:** **Zero React in the client.** Keystatic admin uses React, but Astro must not inject React into the public-facing site.
 - **CRITICAL RULE:** **Static Site Generation (SSG).** `output: 'static'` must be the Astro configuration.
-- **CRITICAL RULE:** **Vanilla CSS.** Do not use Tailwind CSS. Use Vanilla CSS for all styling as dictated by the architecture document.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. Evitar el uso de `@apply` en `<style>` a menos que sea para keyframes.
 - **CRITICAL RULE:** **Media Fallback.** Use the cascading media fallback approach (Video -> GIF -> SVG) for heavy media assets.
 
 ### Project Context Reference
@@ -74,7 +74,8 @@ As a Visitante, I want to see a site with a premium design and the ability to to
 - Critical inline script runs synchronously in `<head>`, preventing theme flash
 
 ### Completion Notes
-Story 2.1 implemented: design tokens, theme switcher, typography scaffolding, and base layout. Visual validation required for theme toggle behavior and font rendering once font files are placed.
+Story 2.1 implemented: design tokens, theme switcher, typography scaffolding, and base layout. 
+**UPDATE:** Refactored `ThemeToggle.astro` to use Tailwind v4 utility classes instead of Vanilla CSS to comply with PRD. Tailwind successfully configured via `@tailwindcss/vite` and `@theme` directives in `global.css`.
 
 ## File List
 - `src/styles/global.css` — New: design tokens, theme variables, reset
@@ -87,6 +88,7 @@ Story 2.1 implemented: design tokens, theme switcher, typography scaffolding, an
 
 ## Change Log
 - 2026-05-15: Implemented design tokens (Task 1), theme switcher (Task 2), typography setup (Task 3), layout + index page (Task 4). Full build verification passed.
+- 2026-05-16: Refactored Vanilla CSS to Tailwind CSS v4 in `ThemeToggle.astro` and `global.css`.
 
 ## Status
 - **Current Status:** review

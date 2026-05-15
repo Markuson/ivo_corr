@@ -34,7 +34,7 @@ This is the foundational story for the `ivocorr` project. It establishes the cri
 - **CRITICAL RULE:** **Zero React in the client.** Keystatic admin uses React, but the public `index.astro` emits no React.
 - **CRITICAL RULE:** `output: 'static'` in `astro.config.mjs`. Keystatic admin routes self-declare `prerender = false` via the Keystatic integration.
 - **CRITICAL RULE:** Markdoc configured with `allowHTML: false` to prevent XSS.
-- **CRITICAL RULE:** Vanilla CSS only for all public-facing styling. No Tailwind installed.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. Evitar el uso de `@apply` en `<style>` a menos que sea para keyframes.
 
 ### File Structure Requirements
 - `keystatic.config.ts` at the root. Storage set to `kind: 'local'` for dev. Collections are empty (populated in stories 1.2 and 1.3).

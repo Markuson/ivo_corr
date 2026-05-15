@@ -50,7 +50,7 @@ development_status:
   epic-1-retrospective: optional
   epic-2: in-progress
   2-1-sistema-de-diseno-base-y-theme-switcher: review
-  2-2-componente-heroscrollmorph-y-lottie-loader: ready-for-dev
+  2-2-componente-heroscrollmorph-y-lottie-loader: review
   2-3-cuadricula-de-proyectos-masonry-grid: ready-for-dev
   2-4-interactividad-de-miniaturas-y-accesibilidad-global: ready-for-dev
   epic-2-retrospective: optional

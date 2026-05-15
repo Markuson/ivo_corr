@@ -5,6 +5,9 @@ export interface Props {
   title?: string;
 }
 
+import '../fonts/fonts.css';
+import '../styles/global.css';
+
 const { title = 'ivocorr' } = Astro.props;
 ---
 
@@ -17,8 +20,6 @@ const { title = 'ivocorr' } = Astro.props;
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <link rel="stylesheet" href="/src/fonts/fonts.css" />
-    <link rel="stylesheet" href="/src/styles/global.css" />
 
     <!-- Critical inline script to prevent theme flash (FOUC) -->
     <script is:inline>

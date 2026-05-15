@@ -23,7 +23,7 @@ As Ivan (the Editor), I want to drag-and-drop a GIF or image directly into the C
 ### Architecture Compliance
 - **CRITICAL RULE:** Zero React in the client. This React component is ONLY rendered inside `/keystatic` admin routes. It must NOT be imported or used anywhere in the public Astro pages.
 - **CRITICAL RULE:** `output: 'static'` with Vercel adapter — unchanged.
-- **CRITICAL RULE:** Vanilla CSS for public site. The admin component may use inline styles or scoped CSS-in-JS since it is purely within the Keystatic admin UI.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. The admin component may use inline styles or scoped CSS-in-JS since it is purely within the Keystatic admin UI.
 - **CRITICAL RULE:** Git repo must NEVER contain binary media files. Only `public_id` strings are committed.
 
 ### Technical Design

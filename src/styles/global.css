@@ -1,5 +1,7 @@
+@import "tailwindcss";
+
 /* === DESIGN TOKENS === */
-:root {
+@theme {
   /* Core palette */
   --color-dark: #000000;
   --color-light: #FFFFFF;
@@ -33,6 +35,8 @@
   --transition-fast: 150ms ease;
   --transition-base: 300ms ease;
 }
+
+@custom-variant dark (&:is([data-theme="dark"] *));
 
 /* Light theme (default) */
 :root {

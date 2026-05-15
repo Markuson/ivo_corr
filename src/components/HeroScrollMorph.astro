@@ -1,0 +1,39 @@
+---
+---
+
+<div class="relative w-full h-[100vh] overflow-hidden">
+  <div class="hero-scroll-morph__media absolute inset-0 origin-center will-change-transform motion-reduce:!transform-none [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:object-cover [&_video]:w-full [&_video]:h-full [&_video]:object-cover">
+    <slot name="media" />
+  </div>
+  <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10 [&_h1]:mix-blend-difference [&_h1]:text-white [&_h1]:text-[clamp(3rem,12vw,10rem)] [&_h1]:text-center [&_h1]:m-0 [&_h1]:leading-none [&_h1]:uppercase [&_h1]:-tracking-[0.03em] [&_h1]:select-none">
+    <slot name="overlay" />
+  </div>
+</div>
+
+<script>
+  const media = document.querySelector('.hero-scroll-morph__media');
+  if (!media) throw new Error('HeroScrollMorph: media element not found');
+
+  let ticking = false;
+  let currentScale = 1;
+
+  function updateScale() {
+    const scrollY = window.scrollY;
+    const viewportH = window.innerHeight;
+    const progress = Math.min(scrollY / viewportH, 1);
+    currentScale = 1 - progress * 0.25;
+    media.style.transform = `scale(${currentScale})`;
+    ticking = false;
+  }
+
+  document.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        requestAnimationFrame(updateScale);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+</script>

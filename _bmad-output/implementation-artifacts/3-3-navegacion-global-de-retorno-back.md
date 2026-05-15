@@ -18,7 +18,7 @@ As a user, I want to...
 ### Architecture Compliance
 - **CRITICAL RULE:** **Zero React in the client.** Keystatic admin uses React, but Astro must not inject React into the public-facing site.
 - **CRITICAL RULE:** **Static Site Generation (SSG).** `output: 'static'` must be the Astro configuration.
-- **CRITICAL RULE:** **Vanilla CSS.** Do not use Tailwind CSS. Use Vanilla CSS for all styling as dictated by the architecture document.
+- **CRITICAL RULE:** **Tailwind CSS.** Escribir clases utilitarias de Tailwind directamente en el HTML. Evitar el uso de `@apply` en `<style>` a menos que sea para keyframes.
 - **CRITICAL RULE:** **Media Fallback.** Use the cascading media fallback approach (Video -> GIF -> SVG) for heavy media assets.
 
 ### Project Context Reference
