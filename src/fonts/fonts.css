@@ -1,0 +1,42 @@
+/*
+ * Fonts: Neue Montreal & Editorial New
+ *
+ * These are commercial fonts. Place the actual font files in:
+ *   public/fonts/neue-montreal/
+ *   public/fonts/editorial-new/
+ *
+ * Neue Montreal — Klim Type Foundry
+ * Editorial New — Pangram Pangram / Klim Type Foundry
+ */
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Editorial New';
+  src: url('/fonts/editorial-new/EditorialNew-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
