@@ -127,6 +127,7 @@ La principal idea arquitectónica es que los portafolios de motion de alto rendi
 - **RF1.4:** Ivan puede introducir contenido de texto para un Proyecto (Título, Descripción).
 - **RF1.5:** Ivan puede subir archivos de imagen estática (WebP/JPG/PNG) para usar como miniaturas de proyecto.
 - **RF1.6:** Ivan puede introducir una URL de video de terceros (framerate.tv) para usar como medio principal del proyecto.
+- **RF1.7:** Ivan puede introducir una URL de video secundario opcional (framerate.tv) para mostrar en la galería de detalles del proyecto.
 - **RF1.7:** Ivan puede subir archivos GIF animados para usar como previsualización al pasar el cursor o como medio de galería.
 - **RF1.8:** El CMS debe rechazar archivos subidos que excedan un límite de tamaño predefinido (ej., 15MB) con un mensaje de error claro.
 
@@ -136,6 +137,7 @@ La principal idea arquitectónica es que los portafolios de motion de alto rendi
 - **RF2.3:** El Visitante puede activar la reproducción de motion (GIF o Video) al interactuar con (ej., pasar el cursor sobre) la miniatura estática de un proyecto.
 - **RF2.4:** El Visitante puede hacer clic en un Proyecto para ver su página de detalle dedicada.
 - **RF2.5:** El Visitante puede ver el video principal de terceros (framerate.tv) incrustado en la página de detalle del Proyecto.
+- **RF2.6:** El Visitante puede ver el video secundario opcional incrustado en la página de detalle del Proyecto, mezclado entre las imágenes y GIFs de la galería.
 - **RF2.6:** El Visitante puede leer la biografía "Sobre Mí" de Ivan y acceder a su información de contacto para iniciar una conversación de contratación.
 
 ### 3. Operaciones del Sistema (El Administrador)

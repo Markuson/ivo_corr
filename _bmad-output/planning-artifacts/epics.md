@@ -19,6 +19,7 @@ FR1.3: El Editor puede crear, editar y eliminar entradas estándar de "Proyecto"
 FR1.4: El Editor puede introducir contenido de texto para un Proyecto (Título, Descripción).
 FR1.5: El Editor puede subir archivos de imagen estática (WebP/JPG/PNG) como miniaturas de proyecto.
 FR1.6: El Editor puede introducir una URL de video de terceros (framerate.tv) como medio principal del proyecto.
+FR1.7: El Editor puede introducir una URL de video secundario opcional para la galería de detalles.
 FR1.7: El Editor puede subir archivos GIF animados como vista previa interactiva al pasar el ratón.
 FR1.8: El CMS debe rechazar archivos subidos que excedan un límite de tamaño predefinido (ej., 15MB) con un mensaje de error claro.
 FR2.1: El Visitante puede ver una galería/diseño de los Proyectos disponibles en la página de inicio.
@@ -26,6 +27,7 @@ FR2.2: El Visitante puede ver el título, la descripción y el resultado visual 
 FR2.3: El Visitante puede activar la reproducción de movimiento (GIF o Video) interactuando (ej., pasando el ratón) sobre la miniatura estática de un proyecto.
 FR2.4: El Visitante puede hacer clic en un Proyecto para ver su página de detalle dedicada.
 FR2.5: El Visitante puede ver el video principal de terceros (framerate.tv) incrustado en la página de detalle del Proyecto.
+FR2.6: El Visitante puede ver el video secundario opcional incrustado en la página de detalle del Proyecto, integrado en la galería.
 FR2.6: El Visitante puede leer la biografía "About Me" del Editor y acceder a la información de contacto para iniciar una conversación.
 FR3.1: El Administrador puede activar una reconstrucción estática del sitio cuando se publica o actualiza contenido en el CMS.
 FR3.2: El Administrador puede actualizar las dependencias del framework localmente sin alterar el contenido generado por el usuario en producción.
@@ -160,7 +162,7 @@ El Editor (Ivan) puede autenticarse de forma segura, gestionar su perfil y admin
 
 **Dado** el panel de Keystatic
 **Cuando** el Editor crea un "Proyecto"
-**Entonces** puede ingresar: Título, Descripción, URL de video principal (framerate.tv)
+**Entonces** puede ingresar: Título, Descripción, URL de video principal (framerate.tv), URL de video secundario opcional (framerate.tv)
 
 **Dado** la necesidad de galerías
 **Cuando** el Editor gestiona medios secundarios

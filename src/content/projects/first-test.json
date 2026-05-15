@@ -1,0 +1,20 @@
+{
+  "title": "first test",
+  "description": "short description for the first test of a project. ",
+  "client": "test1",
+  "year": "2025",
+  "framerateId": "eb235100-c604-4c38-b5e5-20dbfcac3279",
+  "thumbnailId": "portfolio/s8nfwbfuv2gm4tyxsbfd",
+  "hoverGifId": "portfolio/ffv5jvffku0blmxxptyr",
+  "mediaItems": [
+    {
+      "type": "image",
+      "publicId": "portfolio/sn8kzmp6m80gqzhpsfu4"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/ugef1xaafohvbwkw0unn"
+    }
+  ],
+  "order": 100
+}

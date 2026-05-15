@@ -11,7 +11,7 @@
 As Ivan (the Editor), I want to create, edit, and delete projects attaching multiple files and text fields, so that I can maintain a rich, updated portfolio autonomously.
 
 **Acceptance Criteria:**
-- [x] GIVEN the Keystatic panel, WHEN Ivan creates a "Project", THEN he can enter: Title, Description, framerate.tv video ID, Client, Year, and Display Order.
+- [x] GIVEN the Keystatic panel, WHEN Ivan creates a "Project", THEN he can enter: Title, Description, framerate.tv video ID, optional secondary framerate.tv video ID, Client, Year, and Display Order.
 - [x] GIVEN the need for galleries, WHEN Ivan manages secondary media, THEN Keystatic provides array fields for multiple Cloudinary GIF IDs.
 - [x] GIVEN strict validation, WHEN Ivan enters media IDs, THEN Zod validates that no field accidentally contains a full URL (must be an ID only), enforcing the ID-abstraction architecture.
 - [x] GIVEN an infrastructure constraint, WHEN Ivan tries to upload a file >15MB, THEN the CMS rejects it — note: this applies to `fields.image` usage; the current design uses `fields.text` for IDs (stored in Cloudinary externally), so the 15MB limit is enforced at the Cloudinary upload level, not the Keystatic level.

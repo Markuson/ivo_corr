@@ -8,12 +8,12 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a user, I want to see a project's details, including its primary video, secondary video (if available, mixed within the gallery), images, and GIFs, so I can fully appreciate the animator's work.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
-
-## Developer Context
+- GIVEN a project with a primary video, WHEN I visit the detail page, THEN I see the primary video embedded at the top.
+- GIVEN a project with an optional secondary video, WHEN I scroll through the detail page gallery, THEN I see the secondary video embedded alongside the images and GIFs.
+- GIVEN the media fallback rule, WHEN heavy media is used, THEN it falls back appropriately.
 
 ### Architecture Compliance
 - **CRITICAL RULE:** **Zero React in the client.** Keystatic admin uses React, but Astro must not inject React into the public-facing site.
