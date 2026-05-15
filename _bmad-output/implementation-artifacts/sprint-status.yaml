@@ -1,5 +1,5 @@
 # generated: 2026-05-13
-# last_updated: 2026-05-14
+# last_updated: 2026-05-15
 # project: ivocorr
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-05-13
-last_updated: 2026-05-14
+last_updated: 2026-05-15
 project: ivocorr
 project_key: NOKEY
 tracking_system: file-system
@@ -49,7 +49,7 @@ development_status:
   1-4-previsualizador-multimedia-personalizado-admin-ui: review
   epic-1-retrospective: optional
   epic-2: in-progress
-  2-1-sistema-de-diseno-base-y-theme-switcher: ready-for-dev
+  2-1-sistema-de-diseno-base-y-theme-switcher: review
   2-2-componente-heroscrollmorph-y-lottie-loader: ready-for-dev
   2-3-cuadricula-de-proyectos-masonry-grid: ready-for-dev
   2-4-interactividad-de-miniaturas-y-accesibilidad-global: ready-for-dev

@@ -8,10 +8,12 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a Visitante, I want to be captivated by an immersive animation as soon as I enter the site, so that I feel immediately immersed in the creative quality of the author.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- GIVEN the homepage, WHEN the user scrolls down, THEN a `<HeroScrollMorph />` component scales a video container using `requestAnimationFrame` and CSS `transform: scale()` for fluidity (no jumps).
+- GIVEN a main H1, WHEN the video passes behind it, THEN the H1 uses `mix-blend-difference` to ensure contrast in both themes.
+- GIVEN the natural latency of an iframe (framerate.tv), WHEN the site loads, THEN a `<LottieLoader />` masks the player until it emits the `loadeddata` event.
 
 ## Developer Context
 

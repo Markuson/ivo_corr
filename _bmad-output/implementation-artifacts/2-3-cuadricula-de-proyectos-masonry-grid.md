@@ -8,10 +8,11 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a Visitante, I want to see a dynamic grid with all the artist's work, so that I can explore their projects quickly at a glance.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- GIVEN the Keystatic projects collection, WHEN the Visitor scrolls below the Hero, THEN a `<ProjectGrid />` is rendered using a Masonry layout in pure CSS (columns/grid).
+- GIVEN the need for performance, WHEN the grid loads thumbnails, THEN it uses `<ProjectThumbnail />` with deferred loading (`loading="lazy"`) and a blurry `<FallbackImage />` or solid color as a placeholder.
 
 ## Developer Context
 

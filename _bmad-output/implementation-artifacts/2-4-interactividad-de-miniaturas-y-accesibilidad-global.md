@@ -8,10 +8,12 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a Visitante, I want to see a preview of the projects when hovering, safely and responsively, so I can evaluate the animation without excessive motion affecting me if I have sensitivities.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- GIVEN a `<ProjectThumbnail />`, WHEN the Visitor hovers over it, THEN it scales slightly (`scale-105`) and immediately plays the animated GIF configured in the CMS.
+- GIVEN small screens, WHEN the site is viewed on a mobile device, THEN the Hero respects `100dvh` to avoid jumps from the navigation bar, AND the grid changes to a single column.
+- GIVEN a user with accessibility preferences, WHEN their system has `prefers-reduced-motion: reduce`, THEN the Hero scroll-morph is disabled and thumbnail hovers gracefully fall back to simple cross-fades.
 
 ## Developer Context
 
