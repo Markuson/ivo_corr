@@ -85,6 +85,10 @@ const projects = defineCollection({
     // Primary media — framerate.tv ID only
     framerateId: framerateId.optional(),
 
+    // Secondary media — optional second framerate.tv video ID
+    // Rendered on the detail page mixed among mediaItems (images/GIFs).
+    secondaryFramerateId: framerateId.optional(),
+
     // Static thumbnail — Cloudinary public_id only (OPTIONAL — frontend has a fallback)
     // Story 1.4: Uploaded directly to Cloudinary via the custom upload widget in Keystatic.
     thumbnailId: cloudinaryId.nullable().optional(),

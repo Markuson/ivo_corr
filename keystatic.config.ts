@@ -102,6 +102,16 @@ export default config({
           validation: { length: { min: 1, max: 200 } },
         }),
 
+        // --- Secondary media (framerate.tv) ---
+        // OPTIONAL: Same architecture as framerateId. Render on the detail page
+        // mixed among media gallery images and GIFs.
+        secondaryFramerateId: fields.text({
+          label: 'Secondary framerate.tv Video ID (optional)',
+          description:
+            'An optional second framerate.tv video. Enter only the video ID, not the full URL.',
+          validation: { length: { max: 200 } },
+        }),
+
         // --- Static thumbnail (WebP/JPG/PNG) ---
         // STORY 1.4: Uses the CloudinaryUploadField for direct browser-to-Cloudinary upload.
         // OPTIONAL: If not set, the frontend renders a default fallback image.
