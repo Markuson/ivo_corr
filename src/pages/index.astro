@@ -1,12 +1,15 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroScrollMorph from '../components/HeroScrollMorph.astro';
-import LottieLoader from '../components/LottieLoader.astro';
-import { getCollection } from 'astro:content';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroScrollMorph from "../components/HeroScrollMorph.astro";
+import LottieLoader from "../components/LottieLoader.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
+import { getCollection } from "astro:content";
 
-const projects = await getCollection('projects');
+const projects = await getCollection("projects");
 const heroProject = projects.sort((a, b) => a.data.order - b.data.order)[0];
 const heroVideoId = heroProject?.data.framerateId;
+
+import globalSettings from "../content/global-settings/index.json";
 ---
 
 <BaseLayout title="ivocorr — Motion Portfolio">
@@ -27,7 +30,19 @@ const heroVideoId = heroProject?.data.framerateId;
           }
         </LottieLoader>
       </div>
-      <h1 slot="overlay">ivocorr</h1>
+      <div slot="text" class="w-full max-w-6xl mx-auto px-4 md:px-8">
+        <h1
+          class="font-display font-extralight text-[clamp(1.5rem,4vw,3.5rem)] leading-[1.2] -tracking-[0.01em] text-text text-center"
+        >
+          Hi! I'm <span class="text-[var(--color-accent)]">Ivan</span>, a
+          freelance <br class="hidden md:block" />
+          <span class="text-[var(--color-accent)]">Motion Designer</span> and <span
+            class="text-[var(--color-accent)]">Video Editor</span
+          ><br class="hidden md:block" />
+          based in Barcelona.
+        </h1>
+      </div>
     </HeroScrollMorph>
+    <ProjectGrid />
   </main>
 </BaseLayout>

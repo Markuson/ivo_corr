@@ -1,17 +1,18 @@
 ---
-import ThemeToggle from '../components/ThemeToggle.astro';
+import ThemeToggle from "../components/ThemeToggle.astro";
+import globalSettings from "../content/global-settings/index.json";
 
 export interface Props {
   title?: string;
 }
 
-import '../fonts/fonts.css';
-import '../styles/global.css';
+import "../fonts/fonts.css";
+import "../styles/global.css";
 
-const { title = 'ivocorr' } = Astro.props;
+const { title = "ivocorr" } = Astro.props;
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -24,22 +25,45 @@ const { title = 'ivocorr' } = Astro.props;
     <!-- Critical inline script to prevent theme flash (FOUC) -->
     <script is:inline>
       (function () {
-        var key = 'ivocorr-theme';
+        var key = "ivocorr-theme";
         var theme;
         try {
           theme = localStorage.getItem(key);
         } catch (_) {}
         if (!theme) {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
         }
-        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
 
     <slot name="head" />
   </head>
-  <body>
-    <ThemeToggle />
+  <body class="bg-bg text-text antialiased">
+    <header
+      class="fixed top-0 md:top-4 left-6 md:left-12 lg:left-60 right-6 md:right-12 lg:right-60 z-[500] flex items-center justify-between pointer-events-none"
+    >
+      <div class="flex items-center gap-4 pointer-events-auto">
+        <span class="font-display font-medium text-2xl tracking-tight"
+          >ivocorr</span
+        >
+        <span
+          class="font-body text-md tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1"
+          >{globalSettings.name}</span
+        >
+      </div>
+
+      <div class="flex items-center gap-8 md:gap-12 pointer-events-auto">
+        <nav class="flex items-center gap-6 font-body text-md tracking-[0.2em]">
+          <a href="#work" class="hover:opacity-70 transition-opacity">Work</a>
+          <a href="#info" class="hover:opacity-70 transition-opacity">Info</a>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </header>
+
     <slot />
   </body>
 </html>

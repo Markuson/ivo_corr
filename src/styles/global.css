@@ -7,6 +7,11 @@
   --color-light: #FFFFFF;
   --color-accent: #25AC5F;
 
+  /* Dynamic Theme Colors */
+  --color-bg: var(--theme-bg);
+  --color-text: var(--theme-text);
+  --color-text-inverse: var(--theme-text-inverse);
+
   /* Typography */
   --font-body: 'Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-heading: 'Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -40,24 +45,24 @@
 
 /* Light theme (default) */
 :root {
-  --color-bg: var(--color-light);
-  --color-text: var(--color-dark);
-  --color-text-inverse: var(--color-light);
+  --theme-bg: var(--color-light);
+  --theme-text: var(--color-dark);
+  --theme-text-inverse: var(--color-light);
 }
 
 /* Dark theme */
 [data-theme="dark"] {
-  --color-bg: var(--color-dark);
-  --color-text: var(--color-light);
-  --color-text-inverse: var(--color-dark);
+  --theme-bg: var(--color-dark);
+  --theme-text: var(--color-light);
+  --theme-text-inverse: var(--color-dark);
 }
 
 /* OS preference — applied when no localStorage override exists */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --color-bg: var(--color-dark);
-    --color-text: var(--color-light);
-    --color-text-inverse: var(--color-dark);
+    --theme-bg: var(--color-dark);
+    --theme-text: var(--color-light);
+    --theme-text-inverse: var(--color-dark);
   }
 }
 
