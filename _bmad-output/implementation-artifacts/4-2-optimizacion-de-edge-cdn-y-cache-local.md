@@ -8,10 +8,17 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a System Administrator,
+I want to configure aggressive cache rules for local resources,
+So that the web delivery is globally instantaneous and meets the 90+ Lighthouse goal.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- **GIVEN** the production environment
+  **WHEN** the website is deployed
+  **THEN** the `vercel.json` file or Astro header configures `Cache-Control: public, max-age=31536000, immutable` for the `/assets` folder and fonts
+- **GIVEN** external media domains
+  **WHEN** they are rendered in the HTML
+  **THEN** Astro injects `preconnect` in the header to accelerate DNS
 
 ## Developer Context
 

@@ -8,10 +8,20 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a System Administrator,
+I want to separate local data from the production flow (GitHub API) during local development,
+So that I can update dependencies or test components without consuming the GitHub API quota or polluting the production environment.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- **GIVEN** the local development environment (`pnpm run dev`)
+  **WHEN** Keystatic starts
+  **THEN** it works in `storage: 'local'` mode, reading and writing directly to disk
+- **GIVEN** the Vercel environment
+  **WHEN** Keystatic starts in production
+  **THEN** it uses `storage: 'github'` and reads from official repositories
+- **GIVEN** a major Astro update
+  **WHEN** the developer updates the framework
+  **THEN** the Editor's Markdown content remains intact and isolated in `src/content`
 
 ## Developer Context
 

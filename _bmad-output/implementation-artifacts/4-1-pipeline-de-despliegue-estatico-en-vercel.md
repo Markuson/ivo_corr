@@ -8,17 +8,17 @@
 ## Story Requirements
 
 **User Story:**
-Como Administrador del Sistema,
-Quiero configurar el despliegue automático en Vercel conectado a nuestro repositorio de GitHub,
-Para que cada vez que el Editor publique contenido, el sitio estático se reconstruya sin intervención.
+As a System Administrator,
+I want to configure automatic deployment in Vercel connected to our GitHub repository,
+So that every time the Editor publishes content, the static site rebuilds without intervention.
 
 **Acceptance Criteria:**
-- **Dado** el repositorio en GitHub
-  **Cuando** el Administrador lo enlaza a un nuevo proyecto en Vercel
-  **Entonces** las configuraciones de build de Astro se detectan automáticamente
-- **Dado** el CMS configurado
-  **Cuando** el Editor pulsa "Publicar" en Keystatic
-  **Entonces** Vercel detecta el webhook de GitHub y lanza una reconstrucción
+- **GIVEN** the GitHub repository
+  **WHEN** the Administrator links it to a new Vercel project
+  **THEN** the Astro build configurations are automatically detected
+- **GIVEN** the configured CMS
+  **WHEN** the Editor clicks "Publish" in Keystatic
+  **THEN** Vercel detects the GitHub webhook and triggers a rebuild
 
 ## Developer Context
 

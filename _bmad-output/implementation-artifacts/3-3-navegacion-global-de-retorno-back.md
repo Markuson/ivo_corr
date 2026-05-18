@@ -8,10 +8,20 @@
 ## Story Requirements
 
 **User Story:**
-As a user, I want to...
+As a Visitor,
+I want to be able to quickly return to the general view after seeing a project,
+So that I can continue exploring the portfolio without using browser controls.
 
 **Acceptance Criteria:**
-- GIVEN... WHEN... THEN...
+- **GIVEN** any project detail page
+  **WHEN** the user is exploring
+  **THEN** there is a persistent "Back" or "Close [X]" control in the top left corner
+- **GIVEN** the user clicks on the control
+  **WHEN** they navigate back to the home page
+  **THEN** a reverse *View Transition* towards the grid occurs
+- **GIVEN** the return to the home page
+  **WHEN** the page loads
+  **THEN** the browser retains the exact scroll position where the user left off
 
 ## Developer Context
 
