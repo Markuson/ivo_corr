@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from "../components/ThemeToggle.astro";
+import AnimatedLogo from "../components/AnimatedLogo.astro";
 import globalSettings from "../content/global-settings/index.json";
 
 export interface Props {
@@ -46,17 +47,19 @@ const { title = "ivocorr" } = Astro.props;
       class="fixed top-0 md:top-4 left-6 md:left-12 lg:left-60 right-6 md:right-12 lg:right-60 z-[500] flex items-center justify-between pointer-events-none"
     >
       <div class="flex items-center gap-4 pointer-events-auto">
-        <span class="font-display font-medium text-2xl tracking-tight"
-          >ivocorr</span
-        >
+        <a href="/" aria-label="Home" class="flex items-center justify-center">
+          <AnimatedLogo class="w-12 h-12" />
+        </a>
         <span
-          class="font-body text-md tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1"
+          class="font-body font-light text-lg tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1"
           >{globalSettings.name}</span
         >
       </div>
 
       <div class="flex items-center gap-8 md:gap-12 pointer-events-auto">
-        <nav class="flex items-center gap-6 font-body text-md tracking-[0.2em]">
+        <nav
+          class="flex items-center gap-6 font-body font-light text-lg tracking-[0.2em]"
+        >
           <a href="#work" class="hover:opacity-70 transition-opacity">Work</a>
           <a href="#info" class="hover:opacity-70 transition-opacity">Info</a>
         </nav>
