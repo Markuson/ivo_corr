@@ -1,0 +1,46 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className = "w-10 h-10" } = Astro.props;
+---
+
+<div class={`animated-logo ${className}`}></div>
+
+<script>
+  import lottie from 'lottie-web';
+
+  const containers = document.querySelectorAll('.animated-logo');
+  
+  containers.forEach(container => {
+    const anim = lottie.loadAnimation({
+      container: container as HTMLElement,
+      path: '/lottie/animation.json',
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+    });
+
+    anim.addEventListener('DOMLoaded', function () {
+      var svg = container.querySelector('svg');
+      if (!svg) return;
+      var ns = 'http://www.w3.org/2000/svg';
+      var filter = document.createElementNS(ns, 'filter');
+      filter.setAttribute('id', 'remove-white-logo');
+      var matrix = document.createElementNS(ns, 'feColorMatrix');
+      matrix.setAttribute('type', 'matrix');
+      matrix.setAttribute('values', '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 3 0');
+      filter.appendChild(matrix);
+      var defs = svg.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS(ns, 'defs');
+        svg.insertBefore(defs, svg.firstChild);
+      }
+      defs.appendChild(filter);
+      svg.querySelectorAll('image').forEach(function (img) {
+        img.setAttribute('filter', 'url(#remove-white-logo)');
+      });
+    });
+  });
+</script>

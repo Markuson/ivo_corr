@@ -21,7 +21,7 @@ const blurUrl = blurId
   : null;
 ---
 
-<div class="group relative overflow-hidden bg-[var(--color-text)]/10">
+<div class="group relative overflow-hidden bg-text/10">
   {
     blurUrl && (
       <img
@@ -45,7 +45,7 @@ const blurUrl = blurId
         onerror="this.onerror=null;this.style.display='none';var p=this.parentElement;if(p)p.style.aspectRatio='4/3';var f=p&&p.querySelector('.pf-fallback');if(f){f.classList.remove('hidden');f.classList.add('flex')}"
       />
     ) : (
-      <div class="flex items-center justify-center aspect-[4/3] text-[var(--color-text)]/20">
+      <div class="flex items-center justify-center aspect-[4/3] text-text/20">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <circle cx="8.5" cy="8.5" r="1.5" />
@@ -56,7 +56,7 @@ const blurUrl = blurId
   }
 
   <svg
-    class="pf-fallback hidden absolute inset-0 w-full items-center justify-center text-[var(--color-text)]/20"
+    class="pf-fallback hidden absolute inset-0 w-full items-center justify-center text-text/20"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
