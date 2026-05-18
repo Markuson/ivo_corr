@@ -15,9 +15,9 @@ const projects = (await getCollection("projects")).sort(
         style="column-gap: 1.5rem"
       >
         {projects.map((project) => (
-          <article class="break-inside-avoid mb-10 overflow-hidden group">
+          <a href={`/${project.id}`} class="block break-inside-avoid mb-10 overflow-hidden group">
             <ProjectThumbnail project={project} />
-          </article>
+          </a>
         ))}
       </div>
     </section>

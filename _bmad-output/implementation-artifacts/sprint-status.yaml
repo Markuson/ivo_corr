@@ -55,7 +55,7 @@ development_status:
   2-4-interactividad-de-miniaturas-y-accesibilidad-global: review
   epic-2-retrospective: optional
   epic-3: in-progress
-  3-1-enrutamiento-dinamico-y-view-transitions: ready-for-dev
+  3-1-enrutamiento-dinamico-y-view-transitions: review
   3-2-renderizado-del-detalle-del-proyecto-y-reproductor: ready-for-dev
   3-3-navegacion-global-de-retorno-back: ready-for-dev
   epic-3-retrospective: optional

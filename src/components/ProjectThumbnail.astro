@@ -45,6 +45,8 @@ const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600/${blurId}` : null;
         decoding="async"
         data-thumbnail={thumbnailUrl}
         data-gif={gifUrl}
+        transition:name={`project-thumb-${project.id}`}
+        transition:animate="morph"
         class="relative block w-full group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-300 group-hover:opacity-0 motion-reduce:group-hover:opacity-100"
         onerror="this.onerror=null;var p=this.parentElement;if(p){p.style.display='flex';p.style.alignItems='center';p.style.justifyContent='center';p.style.aspectRatio='16 / 9';p.querySelectorAll('img').forEach(function(i){i.style.display='none'})};var f=this.parentElement&&this.parentElement.querySelector('.pf-fallback');if(f){f.style.display='block';f.style.width='48px';f.style.height='48px'}"
       />

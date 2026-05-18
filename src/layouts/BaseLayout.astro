@@ -1,6 +1,7 @@
 ---
 import ThemeToggle from "../components/ThemeToggle.astro";
 import AnimatedLogo from "../components/AnimatedLogo.astro";
+import { ViewTransitions } from "astro:transitions";
 import globalSettings from "../content/global-settings/index.json";
 
 export interface Props {
@@ -41,6 +42,7 @@ const { title = "ivocorr" } = Astro.props;
     </script>
 
     <slot name="head" />
+    <ViewTransitions />
   </head>
   <body class="bg-bg text-text antialiased">
     <header
