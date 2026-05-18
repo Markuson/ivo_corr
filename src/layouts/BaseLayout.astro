@@ -26,11 +26,11 @@ const { title = "ivocorr" } = Astro.props;
 
     <!-- Critical inline script to prevent theme flash (FOUC) -->
     <script is:inline>
-      (function () {
-        var key = "ivocorr-theme";
+      var THEME_KEY = "ivocorr-theme";
+      function applyStoredTheme() {
         var theme;
         try {
-          theme = localStorage.getItem(key);
+          theme = localStorage.getItem(THEME_KEY);
         } catch (_) {}
         if (!theme) {
           theme = window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -38,7 +38,9 @@ const { title = "ivocorr" } = Astro.props;
             : "light";
         }
         document.documentElement.setAttribute("data-theme", theme);
-      })();
+      }
+      applyStoredTheme();
+      document.addEventListener("astro:after-swap", applyStoredTheme);
     </script>
 
     <slot name="head" />

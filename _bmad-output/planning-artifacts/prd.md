@@ -139,6 +139,8 @@ La principal idea arquitectónica es que los portafolios de motion de alto rendi
 - **RF2.5:** El Visitante puede ver el video principal de terceros (framerate.tv) incrustado en la página de detalle del Proyecto.
 - **RF2.6:** El Visitante puede ver el video secundario opcional incrustado en la página de detalle del Proyecto, mezclado entre las imágenes y GIFs de la galería.
 - **RF2.6:** El Visitante puede leer la biografía "Sobre Mí" de Ivan y acceder a su información de contacto para iniciar una conversación de contratación.
+- **RF2.7:** El Visitante puede usar un enlace en el Navbar global para abrir un modal de "Info" superpuesto. Este modal y el de contacto deben seguir estrictamente el diseño referenciado en `_docs/figma screenshots/info modal & contact form modal.png`.
+- **RF2.8:** Desde el modal de "Info", el Visitante puede acceder a un modal secundario de "Contacto" para iniciar conversaciones de contratación.
 
 ### 3. Operaciones del Sistema (El Administrador)
 - **RF3.1:** El Administrador puede activar una reconstrucción del sitio estático cuando se publique o actualice contenido en el CMS.

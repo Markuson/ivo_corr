@@ -272,6 +272,26 @@ El Visitante experimenta un aterrizaje veloz e inmersivo. Disfruta de la firma v
 **Cuando** su sistema tiene `prefers-reduced-motion: reduce`
 **Entonces** se desactiva el scroll-morph del Hero y los hover de miniaturas caen grácilmente a simples *cross-fades*
 
+### Story 2.5: Navbar y Modales Interactivos
+
+**Como** Visitante,
+**Quiero** acceder rápidamente a la información sobre el artista y detalles de contacto a través de un navbar global,
+**Para que** pueda ponerme en contacto sin salir de la experiencia visual del portafolio.
+
+**Criterios de Aceptación:**
+
+**Dado** el layout global
+**Cuando** el usuario hace clic en "Info" en el navbar
+**Entonces** se abre el Modal de Información, siguiendo estrictamente el diseño de `_docs/figma screenshots/info modal & contact form modal.png`
+
+**Dado** el Modal de Información abierto
+**Cuando** el usuario hace clic en "Contact"
+**Entonces** se abre el Modal de Contacto superpuesto o reemplazando al anterior, según el diseño en Figma
+
+**Dado** cualquier modal abierto
+**Cuando** el usuario hace clic en el botón de cierre o presiona ESC
+**Entonces** el modal se cierra con una animación elegante
+
 ## Epic 3: Exploración Profunda del Proyecto (Visitor Experience - Detail)
 
 El Visitante puede adentrarse en los detalles de un proyecto específico mediante una transición limpia y fluida, ver el video principal a resolución completa y regresar fácilmente al portafolio general.

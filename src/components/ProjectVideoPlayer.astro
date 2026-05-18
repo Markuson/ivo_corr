@@ -1,0 +1,80 @@
+---
+export interface Props {
+  framerateId: string;
+  posterUrl?: string;
+  projectId?: string;
+}
+
+const { framerateId, posterUrl, projectId } = Astro.props;
+---
+
+<div
+  class="project-video-player relative w-full aspect-video bg-text/5 overflow-hidden"
+  {...(projectId ? {
+    'transition:name': `project-thumb-${projectId}`,
+    'transition:animate': 'morph',
+  } : {})}
+>
+  {
+    posterUrl && (
+      <img
+        src={posterUrl}
+        alt=""
+        aria-hidden="true"
+        class="project-video-player__poster absolute inset-0 w-full h-full object-cover z-10 transition-opacity duration-500"
+      />
+    )
+  }
+
+  <iframe
+    data-src={`https://framerate.tv/embed/${framerateId}?autoplay=1`}
+    allow="autoplay; fullscreen; picture-in-picture"
+    title="Project video"
+    class="absolute inset-0 w-full h-full"
+    data-fallback-timeout="15000"
+  />
+
+  <div
+    class="project-video-player__fallback hidden absolute inset-0 flex items-center justify-center bg-text/5 z-20"
+    aria-hidden="true"
+  >
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-text/20">
+      <polygon points="5 3 19 12 5 21 5 3" fill="none" />
+    </svg>
+  </div>
+</div>
+
+<script>
+  function initProjectVideoPlayers() {
+    document.querySelectorAll(".project-video-player:not([data-initialized])").forEach(function (player) {
+      player.setAttribute("data-initialized", "");
+
+      const iframe = player.querySelector("iframe");
+      const fallback = player.querySelector<HTMLElement>(".project-video-player__fallback");
+      const poster = player.querySelector<HTMLElement>(".project-video-player__poster");
+      if (!iframe || !fallback) return;
+
+      const TIMEOUT_MS = Number(iframe.dataset.fallbackTimeout) || 15000;
+      let loaded = false;
+
+      const timer = setTimeout(function () {
+        if (!loaded) {
+          if (poster) poster.classList.add("opacity-0");
+          iframe.remove();
+          fallback.classList.remove("hidden");
+        }
+      }, TIMEOUT_MS);
+
+      iframe.addEventListener("load", function () {
+        loaded = true;
+        clearTimeout(timer);
+        if (poster) poster.classList.add("opacity-0");
+      }, { once: true });
+
+      iframe.src = iframe.dataset.src || "";
+    });
+  }
+
+  initProjectVideoPlayers();
+  document.addEventListener("astro:page-load", initProjectVideoPlayers);
+</script>

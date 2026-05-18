@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
+import MediaGalleryItem from "../components/MediaGalleryItem.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export async function getStaticPaths() {
@@ -16,20 +18,100 @@ if (!project) {
 }
 
 const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+const posterUrl = project.data.thumbnailId
+  ? `https://res.cloudinary.com/${cloudName}/image/upload/w_1200,f_auto,q_auto/${project.data.thumbnailId}`
+  : undefined;
+
+const firstPair = project.data.mediaItems.slice(0, 2);
+const remainingItems = project.data.mediaItems.slice(2);
 ---
 
 <BaseLayout title={`${project.data.title} — ivocorr`}>
-  <main class="pt-32 md:pt-40 pb-16">
-    <div class="mx-auto max-w-4xl px-6 md:px-12">
-      <h1 class="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.1] tracking-[-0.01em] mb-4">
-        {project.data.title}
-      </h1>
+  <main class="pb-16">
+    <!-- 1. Video principal — full width -->
+    {
+      project.data.framerateId && (
+        <div class="mb-16">
+          <ProjectVideoPlayer framerateId={project.data.framerateId} posterUrl={posterUrl} projectId={project.id} />
+        </div>
+      )
+    }
+
+    <div class="px-3 md:px-6">
+      <!-- 2. Título + año | Descripción -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-16">
+        <div>
+          <div class="flex items-start justify-between mb-2">
+            <h1
+              class="font-display text-[clamp(1.5rem,4vw,3rem)] leading-[1.1] tracking-[-0.01em]"
+            >
+              {
+                project.data.client
+                  ? `${project.data.client} — ${project.data.title}`
+                  : project.data.title
+              }
+            </h1>
+            {
+              project.data.year && (
+                <span class="text-text/40 text-lg tabular-nums shrink-0 ml-4">
+                  {project.data.year}
+                </span>
+              )
+            }
+          </div>
+        </div>
+        <div class="flex items-start">
+          <p class="text-text/70 text-lg leading-relaxed">
+            {project.data.description}
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. Primer par de imágenes/GIFs -->
       {
-        project.data.client && (
-          <p class="text-text/60 text-lg mb-8">{project.data.client} &mdash; {project.data.year}</p>
+        firstPair.length > 0 && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-3 md:mb-6">
+            {firstPair.map((item) => (
+              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+            ))}
+          </div>
         )
       }
-      <p class="text-text/80 text-lg max-w-2xl">{project.data.description}</p>
+
+      <!-- 4. Video secundario -->
+      {
+        project.data.secondaryFramerateId && (
+          <div class="mb-16">
+            <ProjectVideoPlayer
+              framerateId={project.data.secondaryFramerateId}
+              posterUrl={posterUrl}
+            />
+          </div>
+        )
+      }
+
+      <!-- 5. Descripción larga -->
+      {
+        project.data.intro && (
+          <div class="mb-16">
+            <p class="text-text/60 text-lg leading-relaxed whitespace-pre-line max-w-3xl">
+              {project.data.intro}
+            </p>
+          </div>
+        )
+      }
+
+      <!-- 6. Resto de imágenes/GIFs en pares -->
+      {
+        remainingItems.length > 0 && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+            {remainingItems.map((item) => (
+              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+            ))}
+          </div>
+        )
+      }
     </div>
   </main>
 </BaseLayout>

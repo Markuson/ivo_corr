@@ -26,12 +26,11 @@ const { minimumDisplayMs = 500 } = Astro.props;
 <script>
   import lottie from "lottie-web";
 
-  (function () {
-    const root = document.querySelector(".custom-loader");
-    const MIN_DISPLAY_MS = Number(root?.getAttribute("data-min-ms")) || 500;
-    const loader = root?.querySelector(".custom-loader__animation");
-    const content = root?.querySelector(".custom-loader__content");
-    const player = root?.querySelector(".custom-loader__player");
+  function initCustomLoader(root: Element) {
+    const MIN_DISPLAY_MS = Number(root.getAttribute("data-min-ms")) || 500;
+    const loader = root.querySelector(".custom-loader__animation");
+    const content = root.querySelector(".custom-loader__content");
+    const player = root.querySelector(".custom-loader__player");
     if (!loader || !content || !player) return;
 
     const anim = lottie.loadAnimation({
@@ -89,5 +88,15 @@ const { minimumDisplayMs = 500 } = Astro.props;
         window.addEventListener("load", onReady, { once: true });
       }
     }
-  })();
+  }
+
+  function initAllCustomLoaders() {
+    document.querySelectorAll(".custom-loader:not([data-initialized])").forEach(function (el) {
+      el.setAttribute("data-initialized", "");
+      initCustomLoader(el);
+    });
+  }
+
+  initAllCustomLoaders();
+  document.addEventListener("astro:page-load", initAllCustomLoaders);
 </script>

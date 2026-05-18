@@ -106,7 +106,7 @@ Basado en los diseños de Figma, la estrategia de UX se basa en gran medida en e
 ### Anti-Patrones a Evitar
 - **Scroll-Jacking:** Debemos evitar en absoluto secuestrar la física real de la rueda del mouse o del trackpad del usuario. El desplazamiento debe seguir siendo nativo, simplemente *escuchando* la posición para impulsar la escala del video.
 - **Destello de Contenido No Estilizado (FOUC) / Carga en Blanco:** Un cuadro negro de 1 segundo mientras se carga framerate.tv arruinará instantáneamente la ilusión premium. Debemos evitar los estados de carga inactivos (muertos).
-- **Exceso de Navegación:** Los encabezados pegajosos (sticky) tradicionales o los menús de hamburguesa complejos en la pantalla de inicio romperán la inmersión.
+- **Exceso de Navegación:** Los encabezados pegajosos (sticky) tradicionales o los menús de hamburguesa complejos romperán la inmersión. En su lugar, se requiere un Navbar ultra-minimalista que contenga exclusivamente el enlace "Info". Al hacer clic, se abre un `<InfoModal />` que incluye el disparador para el `<ContactModal />`. El diseño y la interacción de estos modales deben ser píxel-perfecto según el diseño en `_docs/figma screenshots/info modal & contact form modal.png`.
 
 ### Estrategia de Inspiración de Diseño
 **Qué Adoptar:**
