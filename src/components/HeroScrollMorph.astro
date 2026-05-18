@@ -2,12 +2,12 @@
 
 ---
 
-<div class="relative w-full h-[200vh] bg-bg">
+<div class="relative w-full h-[200dvh] bg-bg">
   <!-- STICKY TEXT: Stays fixed at the top behind the video -->
   <div
-    class="sticky top-0 w-full h-screen flex flex-col items-center justify-start z-0 text-center"
+    class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start z-0 text-center"
   >
-    <div class="transform translate-y-[25vh]">
+    <div class="transform translate-y-[25dvh]">
       <slot name="text" />
     </div>
   </div>
@@ -15,7 +15,7 @@
   <!-- STICKY VIDEO WRAPPER -->
   <div class="absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
     <div
-      class="sticky top-0 w-full h-screen flex flex-col items-center justify-start pointer-events-none overflow-hidden"
+      class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start pointer-events-none overflow-hidden"
     >
       <div
         class="hero-scroll-morph__media w-full aspect-video md:h-full bg-bg origin-top will-change-transform motion-reduce:transform-none! [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:object-cover [&_iframe]:pointer-events-auto [&_video]:w-full [&_video]:h-full [&_video]:object-cover [&_video]:pointer-events-auto"
@@ -27,49 +27,50 @@
 </div>
 
 <script>
-  const media = document.querySelector(
-    ".hero-scroll-morph__media",
-  ) as HTMLElement;
-  if (!media) throw new Error("HeroScrollMorph: media element not found");
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    const media = document.querySelector(
+      ".hero-scroll-morph__media",
+    ) as HTMLElement;
+    if (media) media.style.opacity = '1';
+  } else {
+    const media = document.querySelector(
+      ".hero-scroll-morph__media",
+    ) as HTMLElement;
+    if (!media) throw new Error("HeroScrollMorph: media element not found");
 
-  let ticking = false;
+    let ticking = false;
 
-  function updateScale() {
-    const scrollY = window.scrollY;
-    const viewportH = window.innerHeight;
+    function updateScale() {
+      const scrollY = window.scrollY;
+      const viewportH = window.innerHeight;
 
-    // We want the video to reach full scale (1.0) when it reaches the top of the viewport.
-    // Since it starts at top: 55vh, it needs 55vh of scrolling to reach top: 0.
-    let progress = scrollY / (viewportH * 0.55);
-    progress = Math.max(0, Math.min(progress, 1));
+      let progress = scrollY / (viewportH * 0.55);
+      progress = Math.max(0, Math.min(progress, 1));
 
-    // Dynamic starting scale: 60% on mobile, 40% on desktop
-    const isMobile = window.innerWidth < 768;
-    const isLandscapeMobile =
-      isMobile && window.innerWidth > window.innerHeight;
-    // Si es movil apaisado (landscape), puedes usar la escala de PC (0.4) o una intermedia
-    const startScale = isMobile && !isLandscapeMobile ? 0.8 : 0.4;
-    const scale = startScale + (1 - startScale) * progress;
+      const isMobile = window.innerWidth < 768;
+      const isLandscapeMobile =
+        isMobile && window.innerWidth > window.innerHeight;
+      const startScale = isMobile && !isLandscapeMobile ? 0.8 : 0.4;
+      const scale = startScale + (1 - startScale) * progress;
 
-    // Y position simulates native scroll: starts at 55vh, moves to 0
-    const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
-    let yPos = startY - scrollY;
-    if (yPos < 0) yPos = 0; // Once it hits 0, it sticks
+      const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
+      let yPos = startY - scrollY;
+      if (yPos < 0) yPos = 0;
 
-    media.style.transform = `translateY(${yPos}px) scale(${scale})`;
-    ticking = false;
-  }
-
-  // Set initial scale immediately
-  updateScale();
-
-  function onUpdate() {
-    if (!ticking) {
-      requestAnimationFrame(updateScale);
-      ticking = true;
+      media.style.transform = `translateY(${yPos}px) scale(${scale})`;
+      ticking = false;
     }
-  }
 
-  document.addEventListener("scroll", onUpdate, { passive: true });
-  window.addEventListener("resize", onUpdate, { passive: true });
-</script>
+    updateScale();
+
+    function onUpdate() {
+      if (!ticking) {
+        requestAnimationFrame(updateScale);
+        ticking = true;
+      }
+    }
+
+    document.addEventListener("scroll", onUpdate, { passive: true });
+    window.addEventListener("resize", onUpdate, { passive: true });
+  }

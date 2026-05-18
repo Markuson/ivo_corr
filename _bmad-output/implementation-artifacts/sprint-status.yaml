@@ -52,7 +52,7 @@ development_status:
   2-1-sistema-de-diseno-base-y-theme-switcher: review
   2-2-componente-heroscrollmorph-y-lottie-loader: review
   2-3-cuadricula-de-proyectos-masonry-grid: review
-  2-4-interactividad-de-miniaturas-y-accesibilidad-global: ready-for-dev
+  2-4-interactividad-de-miniaturas-y-accesibilidad-global: review
   epic-2-retrospective: optional
   epic-3: in-progress
   3-1-enrutamiento-dinamico-y-view-transitions: ready-for-dev
