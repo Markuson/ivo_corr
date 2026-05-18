@@ -71,6 +71,7 @@ As a Visitante, I want to see a dynamic grid with all the artist's work, so that
 
 ## Change Log
 - 2026-05-16: Implemented Story 2.3 — ProjectGrid and ProjectThumbnail components with CSS Masonry layout, lazy loading, and media fallback
+- 2026-05-18: Fix — grid ahora usa márgenes fluidos basados en viewport (`px-6 md:px-12 lg:px-24`) en lugar de max-width fijo, alineado con el principio UX de "márgenes enormes en escritorio"
 
 ## Status
 - **Current Status:** review
