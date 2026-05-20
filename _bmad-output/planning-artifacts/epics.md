@@ -292,6 +292,26 @@ El Visitante experimenta un aterrizaje veloz e inmersivo. Disfruta de la firma v
 **Cuando** el usuario hace clic en el botón de cierre o presiona ESC
 **Entonces** el modal se cierra con una animación elegante
 
+### Story 2.6: Animations and Transitions Refinement
+
+**As** a Visitor,
+**I want** transitions and animations to be completely fluid when interacting with the page,
+**So that** the experience feels highly professional and polished.
+
+**Acceptance Criteria:**
+
+**GIVEN** the main Hero
+**WHEN** the video exits the viewport (scrolling down) and the user scrolls back up
+**THEN** the video container recovers its original size smoothly and animatedly
+
+**GIVEN** the Info and Contact modals
+**WHEN** they open or close
+**THEN** the transition must include fluid CSS animations that improve visual perception and eliminate abrupt jumps
+
+**GIVEN** the homepage grid
+**WHEN** the user clicks on a thumbnail
+**THEN** the View Transition between the thumbnail and the video on the detail page (`ProjectVideoPlayer`) executes flawlessly, smoothly morphing its size and position
+
 ## Epic 3: Exploración Profunda del Proyecto (Visitor Experience - Detail)
 
 El Visitante puede adentrarse en los detalles de un proyecto específico mediante una transición limpia y fluida, ver el video principal a resolución completa y regresar fácilmente al portafolio general.
