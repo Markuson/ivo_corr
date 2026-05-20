@@ -1,0 +1,294 @@
+---
+import AnimatedLogo from "./AnimatedLogo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import globalSettings from "../content/global-settings/index.json";
+
+const currentYear = new Date().getFullYear();
+---
+
+<div
+  id="info-modal"
+  class="info-modal-overlay fixed inset-0 z-[1000] flex items-start justify-center opacity-0 pointer-events-none transition-opacity duration-[var(--transition-base)] overflow-y-auto"
+  role="dialog"
+  aria-modal="true"
+  aria-label="About Ivan Correyero"
+  data-modal="info"
+>
+  <div class="info-modal-panel w-full min-h-full bg-bg text-text relative transition-opacity duration-[var(--transition-base)] opacity-0">
+
+    <!-- Close button -->
+    <button
+      class="info-modal-close absolute top-6 right-6 md:top-8 md:right-12 lg:right-60 z-20 w-10 h-10 flex items-center justify-center bg-transparent border-none cursor-pointer text-text hover:opacity-60 transition-opacity"
+      aria-label="Close info modal"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <!-- Sub-navbar -->
+    <div class="w-full px-6 md:px-12 lg:px-60 py-6 md:py-8 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <AnimatedLogo class="w-12 h-12" />
+        <span class="font-body font-light text-lg tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1">
+          {globalSettings.name}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-8 md:gap-12">
+        <nav class="flex items-center gap-6 font-body font-light text-lg tracking-[0.2em]">
+          <a href="/#work" class="hover:opacity-70 transition-opacity">Work</a>
+          <span class="font-bold opacity-100">Info</span>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </div>
+
+    <!-- Main content: 2-column grid -->
+    <div class="px-6 md:px-12 lg:px-60 pb-12 md:pb-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16">
+
+        <!-- Left column: portrait -->
+        <div class="aspect-square w-full bg-accent flex items-end justify-center overflow-hidden">
+          <div class="w-full h-full flex items-center justify-center text-white font-display italic text-4xl md:text-5xl opacity-20 select-none">
+            {globalSettings.name}
+          </div>
+        </div>
+
+        <!-- Right column: text content -->
+        <div class="flex flex-col justify-center">
+          <!-- Hero text -->
+          <h2 class="font-display italic text-2xl md:text-3xl lg:text-4xl leading-tight mb-8">
+            Hi! I'm {globalSettings.name.split(' ')[0]}, a freelance {globalSettings.role} based in Barcelona.
+          </h2>
+
+          <!-- Body text -->
+          <div class="font-body text-base leading-relaxed space-y-4 mb-8">
+            <p>
+              {globalSettings.bio}
+            </p>
+            <p>
+              <a href={`mailto:${globalSettings.email}`} class="underline hover:opacity-70 transition-opacity">
+                send me an email :)
+              </a>
+            </p>
+          </div>
+
+          <!-- Info Grid -->
+          <div class="grid grid-cols-2 gap-8">
+            <div>
+              <h3 class="font-display italic text-accent text-lg mb-3">Areas of work</h3>
+              <ul class="font-body text-base space-y-1">
+                <li>{globalSettings.role}</li>
+                <li>Animation</li>
+                <li>Creative Direction</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-display italic text-accent text-lg mb-3">Selected clients</h3>
+              <ul class="font-body text-base space-y-1">
+                <li>Nike</li>
+                <li>Adidas</li>
+                <li>Spotify</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 md:px-12 lg:px-60 pb-8 md:pb-12">
+      <div class="border-t border-text/10 pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-sm font-body tracking-wider">
+        <!-- Left: copyright -->
+        <span class="opacity-50">
+          {globalSettings.name} &copy;{currentYear}
+        </span>
+
+        <!-- Center: social -->
+        <div class="flex items-center gap-6">
+          <span class="opacity-50">SOCIAL</span>
+          <a
+            href={globalSettings.linkedinUrl || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:opacity-70 transition-opacity"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={globalSettings.vimeoUrl || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:opacity-70 transition-opacity"
+          >
+            Behance
+          </a>
+        </div>
+
+        <!-- Right: contact -->
+        <div class="flex items-center gap-6">
+          <span class="opacity-50">CONTACT</span>
+          <button
+            class="info-contact-trigger hover:opacity-70 transition-opacity bg-transparent border-none cursor-pointer font-body text-sm tracking-wider"
+            data-open-contact="true"
+          >
+            {globalSettings.email}
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  var BODY_SCROLL_CLASS = 'modal-open';
+  var FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+  var INFO_GLOBAL_LISTENERS = false;
+
+  function getScrollbarWidth() {
+    return window.innerWidth - document.documentElement.clientWidth;
+  }
+
+  function lockBodyScroll() {
+    var scrollWidth = getScrollbarWidth();
+    document.body.classList.add(BODY_SCROLL_CLASS);
+    document.body.style.overflow = 'hidden';
+    if (scrollWidth > 0) {
+      document.body.style.paddingRight = scrollWidth + 'px';
+    }
+  }
+
+  function unlockBodyScroll() {
+    document.body.classList.remove(BODY_SCROLL_CLASS);
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  }
+
+  function getFocusableElements(el) {
+    var nodes = el.querySelectorAll(FOCUSABLE_SELECTOR);
+    return Array.prototype.filter.call(nodes, function (node) {
+      return node.offsetParent !== null;
+    });
+  }
+
+  function trapFocus(el) {
+    var focusable = getFocusableElements(el);
+    if (focusable.length === 0) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    function handler(e) {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    el.addEventListener('keydown', handler);
+  }
+
+  function getInfoOverlay() {
+    return document.getElementById('info-modal');
+  }
+
+  function openInfoModal() {
+    var overlay = getInfoOverlay();
+    if (!overlay) return;
+    var panel = overlay.querySelector('.info-modal-panel');
+    overlay.classList.remove('pointer-events-none');
+    overlay.classList.add('pointer-events-auto');
+    overlay.style.opacity = '1';
+    if (panel) {
+      panel.style.opacity = '1';
+    }
+    lockBodyScroll();
+    requestAnimationFrame(function () {
+      var firstFocusable = overlay.querySelector(FOCUSABLE_SELECTOR);
+      if (firstFocusable) {
+        firstFocusable.focus();
+      }
+    });
+    trapFocus(overlay);
+  }
+
+  function closeInfoModal() {
+    var overlay = getInfoOverlay();
+    if (!overlay) return;
+    var panel = overlay.querySelector('.info-modal-panel');
+    overlay.style.opacity = '0';
+    if (panel) {
+      panel.style.opacity = '0';
+    }
+    overlay.classList.add('pointer-events-none');
+    overlay.classList.remove('pointer-events-auto');
+    unlockBodyScroll();
+  }
+
+  function isInfoOpen() {
+    var overlay = getInfoOverlay();
+    return overlay && overlay.classList.contains('pointer-events-auto');
+  }
+
+  function attachGlobalInfoListeners() {
+    if (INFO_GLOBAL_LISTENERS) return;
+    INFO_GLOBAL_LISTENERS = true;
+
+    if (window.__ivocorr_modals) {
+      window.__ivocorr_modals.register('info-modal', openInfoModal, closeInfoModal, isInfoOpen);
+    } else {
+      // Fallback if global manager not available
+      document.addEventListener('open-info-modal', openInfoModal);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isInfoOpen()) {
+          closeInfoModal();
+          var infoTrigger = document.getElementById('info-trigger');
+          if (infoTrigger) infoTrigger.focus();
+        }
+      });
+    }
+  }
+
+  function bindInfoModalElements() {
+    var overlay = getInfoOverlay();
+    if (!overlay) return;
+
+    var closeBtn = overlay.querySelector('.info-modal-close');
+    if (closeBtn && !closeBtn.hasAttribute('data-info-close-bound')) {
+      closeBtn.setAttribute('data-info-close-bound', '');
+      closeBtn.addEventListener('click', function () {
+        closeInfoModal();
+        document.dispatchEvent(new CustomEvent('close-info-modal'));
+      });
+    }
+
+    var contactTrigger = overlay.querySelector('.info-contact-trigger');
+    if (contactTrigger && !contactTrigger.hasAttribute('data-info-contact-bound')) {
+      contactTrigger.setAttribute('data-info-contact-bound', '');
+      contactTrigger.addEventListener('click', function () {
+        document.dispatchEvent(new CustomEvent('open-contact-modal'));
+      });
+    }
+
+    overlay.querySelectorAll('a[href^="/#"]:not([data-info-nav-bound])').forEach(function (link) {
+      link.setAttribute('data-info-nav-bound', '');
+      link.addEventListener('click', function () {
+        closeInfoModal();
+        document.dispatchEvent(new CustomEvent('close-info-modal'));
+      });
+    });
+  }
+
+  attachGlobalInfoListeners();
+  bindInfoModalElements();
+  document.addEventListener('astro:page-load', bindInfoModalElements);
+</script>

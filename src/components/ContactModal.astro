@@ -1,0 +1,194 @@
+---
+import globalSettings from "../content/global-settings/index.json";
+---
+
+<div
+  id="contact-modal"
+  class="contact-modal-overlay fixed inset-0 z-[1100] flex items-stretch justify-end opacity-0 pointer-events-none transition-opacity duration-[var(--transition-base)]"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Contact form"
+  data-modal="contact"
+>
+  <!-- Dark overlay backdrop -->
+  <div class="contact-modal-backdrop absolute inset-0 bg-dark/70"></div>
+
+  <!-- Sliding drawer panel -->
+  <div class="contact-modal-panel relative w-full max-w-md bg-accent text-white flex flex-col translate-x-full transition-transform duration-[var(--transition-base)] ease-out">
+
+    <!-- Close button -->
+    <button
+      class="contact-modal-close absolute top-6 right-6 z-20 w-10 h-10 flex items-center justify-center bg-transparent border-none cursor-pointer text-white hover:opacity-60 transition-opacity"
+      aria-label="Close contact form"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <!-- Form content -->
+    <div class="flex-1 flex flex-col justify-center px-8 md:px-12 py-20">
+      <!-- Title -->
+      <h2 class="font-display italic text-3xl md:text-4xl text-white mb-12">
+        Let's talk!
+      </h2>
+
+      <!-- Form -->
+      <form class="contact-form flex flex-col gap-8" action={`mailto:${globalSettings.email}`} method="GET" enctype="text/plain">
+        <!-- Name -->
+        <div>
+          <label for="contact-name" class="sr-only">Name</label>
+          <input
+            type="text"
+            id="contact-name"
+            name="subject"
+            placeholder="Name"
+            required
+            class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors"
+          />
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="contact-email" class="sr-only">Email</label>
+          <input
+            type="email"
+            id="contact-email"
+            placeholder="Email"
+            required
+            class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors"
+          />
+        </div>
+
+        <!-- Message -->
+        <div>
+          <label for="contact-message" class="sr-only">Message</label>
+          <textarea
+            id="contact-message"
+            name="body"
+            placeholder="Message"
+            rows="3"
+            required
+            class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Submit -->
+        <div class="pt-4">
+          <button
+            type="submit"
+            class="inline-block px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display italic text-lg hover:bg-white/20 transition-colors"
+          >
+            Send
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  var CONTACT_GLOBAL_LISTENERS = false;
+
+  function lockBodyScroll() {
+    var scrollWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = 'hidden';
+    if (scrollWidth > 0) {
+      document.body.style.paddingRight = scrollWidth + 'px';
+    }
+  }
+
+  function unlockBodyScroll() {
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  }
+
+  function getContactOverlay() {
+    return document.getElementById('contact-modal');
+  }
+
+  function openContactModal() {
+    var overlay = getContactOverlay();
+    if (!overlay) return;
+    var panel = overlay.querySelector('.contact-modal-panel');
+    overlay.classList.remove('pointer-events-none');
+    overlay.classList.add('pointer-events-auto');
+    overlay.style.opacity = '1';
+    if (panel) {
+      panel.classList.remove('translate-x-full');
+    }
+    lockBodyScroll();
+    requestAnimationFrame(function () {
+      var nameInput = overlay.querySelector('#contact-name');
+      if (nameInput) {
+        nameInput.focus();
+      }
+    });
+  }
+
+  function closeContactModal() {
+    var overlay = getContactOverlay();
+    if (!overlay) return;
+    var panel = overlay.querySelector('.contact-modal-panel');
+    overlay.style.opacity = '0';
+    if (panel) {
+      panel.classList.add('translate-x-full');
+    }
+    overlay.classList.add('pointer-events-none');
+    overlay.classList.remove('pointer-events-auto');
+    unlockBodyScroll();
+  }
+
+  function isContactOpen() {
+    var overlay = getContactOverlay();
+    return overlay && overlay.classList.contains('pointer-events-auto');
+  }
+
+  function attachGlobalContactListeners() {
+    if (CONTACT_GLOBAL_LISTENERS) return;
+    CONTACT_GLOBAL_LISTENERS = true;
+
+    if (window.__ivocorr_modals) {
+      window.__ivocorr_modals.register('contact-modal', openContactModal, closeContactModal, isContactOpen);
+    } else {
+      // Fallback
+      document.addEventListener('open-contact-modal', openContactModal);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isContactOpen()) {
+          closeContactModal();
+          var contactTrigger = document.querySelector('.info-contact-trigger');
+          if (contactTrigger) contactTrigger.focus();
+        }
+      });
+    }
+  }
+
+  function bindContactModalElements() {
+    var overlay = getContactOverlay();
+    if (!overlay) return;
+
+    var closeBtn = overlay.querySelector('.contact-modal-close');
+    if (closeBtn && !closeBtn.hasAttribute('data-contact-close-bound')) {
+      closeBtn.setAttribute('data-contact-close-bound', '');
+      closeBtn.addEventListener('click', function () {
+        closeContactModal();
+        document.dispatchEvent(new CustomEvent('close-contact-modal'));
+      });
+    }
+
+    var backdrop = overlay.querySelector('.contact-modal-backdrop');
+    if (backdrop && !backdrop.hasAttribute('data-contact-backdrop-bound')) {
+      backdrop.setAttribute('data-contact-backdrop-bound', '');
+      backdrop.addEventListener('click', function () {
+        closeContactModal();
+        document.dispatchEvent(new CustomEvent('close-contact-modal'));
+      });
+    }
+  }
+
+  attachGlobalContactListeners();
+  bindContactModalElements();
+  document.addEventListener('astro:page-load', bindContactModalElements);
+</script>
