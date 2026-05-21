@@ -2,17 +2,12 @@ import { config, singleton, collection, fields } from '@keystatic/core';
 import { cloudinaryField } from './src/components/admin/cloudinary-field';
 
 export default config({
-  // Use 'local' in development to avoid consuming GitHub API quota.
-  // In production (Vercel), override to 'github' via env vars.
   storage:
-    import.meta.env.MODE === 'production'
-      ? {
-          kind: 'github',
-          // Note: Replace with your actual GitHub repository owner/name
-          repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || 'owner/repo',
-        }
+    import.meta.env.DEV
+      ? { kind: 'local' }
       : {
-          kind: 'local',
+          kind: 'github',
+          repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || 'owner/repo',
         },
 
   singletons: {
