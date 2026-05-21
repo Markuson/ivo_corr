@@ -1,5 +1,5 @@
 # generated: 2026-05-13
-# last_updated: 2026-05-18
+# last_updated: 2026-05-21
 # project: ivocorr
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-05-13
-last_updated: 2026-05-20
+last_updated: 2026-05-21
 project: ivocorr
 project_key: NOKEY
 tracking_system: file-system
@@ -54,7 +54,7 @@ development_status:
   2-3-cuadricula-de-proyectos-masonry-grid: review
   2-4-interactividad-de-miniaturas-y-accesibilidad-global: review
   2-5-navbar-y-modales-interactivos: review
-  2-6-refinamiento-de-animaciones: backlog
+  2-6-refinamiento-de-animaciones: in-progress
   epic-2-retrospective: optional
   epic-3: in-progress
   3-1-enrutamiento-dinamico-y-view-transitions: review
@@ -63,6 +63,6 @@ development_status:
   epic-3-retrospective: optional
   epic-4: in-progress
   4-1-pipeline-de-despliegue-estatico-en-vercel: review
-  4-2-optimizacion-de-edge-cdn-y-cache-local: ready-for-dev
-  4-3-configuracion-de-entorno-de-desarrollo-desacoplado: ready-for-dev
+  4-2-optimizacion-de-edge-cdn-y-cache-local: review
+  4-3-configuracion-de-entorno-de-desarrollo-desacoplado: review
   epic-4-retrospective: optional

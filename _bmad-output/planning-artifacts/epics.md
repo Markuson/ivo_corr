@@ -193,7 +193,67 @@ El Editor (Ivan) puede autenticarse de forma segura, gestionar su perfil y admin
 
 El Visitante experimenta un aterrizaje veloz e inmersivo. Disfruta de la firma visual principal (Hero scroll-morph) y puede explorar la cuadrícula de proyectos, interactuando con las miniaturas para ver adelantos de animación sin latencia.
 
-### Story 2.1: Sistema de Diseño Base y Theme Switcher
+### Contexto y Especificaciones de la Épica (Epic Context)
+
+#### Objetivo (Goal)
+Entregar una experiencia de página de inicio rápida e inmersiva donde los visitantes queden cautivados por una animación hero cinemática controlada por scroll, para luego explorar una cuadrícula tipo masonry de proyectos con vistas previas en movimiento activadas por hover. Esta épica establece la identidad visual de ivocorr (el tema dual, la tipografía y los patrones de interacción principales) y proporciona acceso a la información de contacto y "About Me" de Ivan.
+
+#### Requisitos y Restricciones (Requirements & Constraints)
+
+**Rendimiento:**
+- First Contentful Paint (FCP) de la cuadrícula de inicio por debajo de 1.5 segundos en una conexión móvil 4G estándar.
+- La reproducción de movimiento activada por hover (GIF/MP4) debe comenzar dentro de los 300 ms del evento hover.
+- Puntuación de Lighthouse Performance de 90+.
+
+**Entrega de Medios:**
+- Todas las imágenes de miniaturas estáticas se entregarán en formato WebP/AVIF a través de un CDN Edge.
+- Estrategia de fallback en cascada para medios: iframe de framerate.tv → Cloudinary GIF → SVG local.
+- Uso obligatorio de `IntersectionObserver` y `loading="lazy"` para todos los elementos de la cuadrícula de medios.
+
+**Separación de Contenido:**
+- El 100% de los datos y estructura de contenido del usuario deben estar limpiamente separados de la lógica del componente de la UI. Los componentes reciben datos a través de Props; las páginas los obtienen mediante `getCollection`.
+
+**Degradación Graciosa:**
+- Si un recurso de terceros (framerate.tv, Cloudinary) no se carga, la interfaz debe degradarse elegantemente sin romper el diseño de la cuadrícula. Se requiere el uso de placeholders visuales (CSS skeletons o cajas de color neutro) para todos los componentes multimedia de origen externo.
+
+**Accesibilidad:**
+- Respetar la directiva `@media (prefers-reduced-motion: reduce)` desactivando el scroll-morph del Hero y los hovers en miniaturas, reemplazándolos con transiciones simples de fundido cruzado (cross-fade).
+- Bordes `focus-visible:` legibles para la navegación por teclado a través de la cuadrícula de proyectos.
+
+**Dispositivos Móviles:**
+- El contenedor del Hero debe usar `100dvh` para prevenir saltos bruscos en navegadores móviles.
+- La cuadrícula tipo masonry se colapsará en una única columna en pantallas móviles.
+
+#### Decisiones Técnicas (Technical Decisions)
+
+- **Interactividad del Frontend:** TypeScript Vanilla únicamente, colocado dentro de etiquetas `<script>` en archivos `.astro`. Está prohibido usar React fuera del directorio `/keystatic`. Las animaciones controladas por scroll deben usar el hilo del compositor de manera exclusiva, animando solo propiedades de `transform` y `opacity`.
+- **Diseño Masonry:** Maquetación CSS pura (`columns` o `display: grid`). Javascript no debe calcular las alturas ni posiciones absolutas de las columnas. Se permite un único script ligero para el reordenamiento de nodos en el DOM con el fin de mantener un orden cronológico horizontal, delegando el renderizado final a CSS.
+- **Capa de Datos:** Las páginas recuperan la información de los proyectos mediante Astro `getCollection('projects')`, validados a través de esquemas de Zod en `src/content/config.ts`. Los componentes serán agnósticos a los datos, consumiéndolos vía props.
+- **Convenciones de Componentes:** Componentes `.astro` en PascalCase. Nombres de colecciones en plural. Clases utilitarias de Tailwind aplicadas directamente en el marcado HTML, evitando el uso de `@apply` a menos que sea estrictamente necesario para animaciones complejas o fotogramas clave (keyframes).
+- **URLs de Medios Externos:** Esquemas Zod estrictos mediante expresiones regulares para asegurar que los campos multimedia apunten únicamente a los dominios `cloudinary.com` o `framerate.tv`. Keystatic guardará únicamente el `public_id` de Cloudinary o el `id` de video, en lugar de URLs completas. Un componente de campo personalizado en Keystatic (React, de uso exclusivo en administración) se encargará de reconstruir las URLs de vista previa dentro del panel.
+- **Seguridad:** Configuración de Markdoc con `allowHTML: false` para mitigar riesgos de XSS. Configuración de restricciones de origen y referer en Cloudinary y framerate.tv para evitar el uso no autorizado de recursos (hotlinking).
+
+#### Patrones de UX y de Interacción (UX & Interaction Patterns)
+
+- **Sistema de Tema Dual:** Colores del tema (Oscuro: fondo `#000000`, texto `#FFFFFF`; Claro: invertido). Color de acento `#25AC5F` para estados interactivos. El tema cargará por defecto la preferencia del sistema operativo (`prefers-color-scheme`), permitiendo el cambio manual a través de un switch en la esquina superior derecha, guardando la selección en `localStorage`.
+- **Tipografía:** *Neue Montreal* para textos de cuerpo, títulos de proyectos y etiquetas de la UI. *Editorial New* de uso exclusivo en el H1 principal del Hero.
+- **HeroScrollMorph:** La interacción insignia del portafolio. Un elemento `<h1 class="mix-blend-difference">` de tipo fixed se sitúa sobre un `<iframe>` posicionado de manera absoluta (el video de framerate.tv). Un scroll listener pasivo mapea la propiedad `window.scrollY` al CSS `transform: scale()` del iframe mediante `requestAnimationFrame`. El H1 permanece legible en ambos temas gracias a `mix-blend-difference` y una sombra de texto protectora. Al alcanzar una escala del 100%, la página desbloquea el scroll vertical normal y lanza una Astro View Transition que transforma el video hero en la primera miniatura del proyecto.
+- **LottieLoader (Carga en Dos Etapas):** Un logotipo SVG en línea se renderiza instantáneamente y luego transiciona a una animación de Lottie (`animation.json`) mientras el iframe de framerate.tv hace buffer. Se escucha el evento `loadeddata` del iframe para desvanecer y destruir la instancia de Lottie.
+- **ProjectGrid y ProjectThumbnail:** Estructura de masonry CSS para empaquetar miniaturas de diferentes relaciones de aspecto. El primer `<ProjectThumbnail>` incluye un atributo `transition:name` como destino de la transición visual. Las miniaturas se cargan de forma diferida usando placeholders difuminados o en colores planos.
+- **Interactividad en Miniaturas:** Al hacer hover, se aplica una escala CSS `scale-105` y se inicia la reproducción inmediata del GIF configurado en el CMS. No existen botones tradicionales: las miniaturas actúan como los elementos interactivos principales. Enlaces de texto basados en tipografía con subrayados animados o cambios de color usando `#25AC5F` en hover.
+- **Ausencia de Menú de Navegación Fijo:** La página de inicio no cuenta con barra de navegación tradicional. Los elementos del menú global (Info, Contacto, etc.) aparecen mediante desvanecimiento solo cuando se completa la experiencia de inmersión inicial. En caso de no haber proyectos en Keystatic, se muestra un mensaje tipográfico elegante en *Editorial New* en lugar de una cuadrícula vacía rota.
+
+#### Dependencias entre Historias (Cross-Story Dependencies)
+
+- **La Story 2.1 es prerrequisito absoluto:** La tipografía, tokens de color en `tailwind.config.mjs` y directivas `@font-face` sientan las bases para el resto de los componentes visuales.
+- **La Story 2.2 depende de la Story 2.1:** Los componentes `<HeroScrollMorph />` y `<LottieLoader />` requieren que el sistema de temas y fuentes esté configurado.
+- **La Story 2.3 depende de la Story 2.1:** El Masonry Grid necesita los colores del tema dual y la tipografía Neue Montreal.
+- **La Story 2.4 depende de las Stories 2.2 y 2.3:** El hover en miniaturas requiere que exista `<ProjectThumbnail />`, y las directivas de accesibilidad (reduced-motion) aplican tanto al HeroScrollMorph como al hover.
+- **La Epic 1 debe estar completa:** Toda la carga dinámica consume la API de colecciones de contenido de Astro a través de `getCollection('projects')`, por lo que Keystatic, los esquemas de datos en Zod y el singleton "About Me" deben estar listos.
+
+### Stories
+
+#### Story 2.1: Sistema de Diseño Base y Theme Switcher
 
 **Como** Visitante,
 **Quiero** ver un sitio con un diseño premium y la capacidad de alternar entre modo claro y oscuro,
