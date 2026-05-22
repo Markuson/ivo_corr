@@ -27,34 +27,60 @@
 </div>
 
 <script>
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) {
+  let cleanupFns: (() => void)[] = [];
+
+  function initScrollMorph() {
+    cleanupFns.forEach((fn) => fn());
+    cleanupFns = [];
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      const media = document.querySelector(
+        ".hero-scroll-morph__media",
+      ) as HTMLElement;
+      if (media) media.style.opacity = '1';
+      return;
+    }
+
     const media = document.querySelector(
       ".hero-scroll-morph__media",
     ) as HTMLElement;
-    if (media) media.style.opacity = '1';
-  } else {
-    const media = document.querySelector(
-      ".hero-scroll-morph__media",
-    ) as HTMLElement;
-    if (!media) throw new Error("HeroScrollMorph: media element not found");
+    if (!media) return;
 
     let ticking = false;
+    let wasPastHero = false;
 
     function updateScale() {
       const scrollY = window.scrollY;
       const viewportH = window.innerHeight;
-
-      let progress = scrollY / (viewportH * 0.55);
-      progress = Math.max(0, Math.min(progress, 1));
+      const heroHeight = viewportH * 2;
 
       const isMobile = window.innerWidth < 768;
       const isLandscapeMobile =
         isMobile && window.innerWidth > window.innerHeight;
       const startScale = isMobile && !isLandscapeMobile ? 0.8 : 0.4;
+      const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
+
+      if (scrollY > heroHeight) {
+        wasPastHero = true;
+        media.style.transform = `translateY(${startY}px) scale(${startScale})`;
+        ticking = false;
+        return;
+      }
+
+      if (wasPastHero && scrollY > viewportH * 0.55) {
+        media.style.transform = `translateY(0px) scale(${startScale})`;
+        ticking = false;
+        return;
+      }
+
+      wasPastHero = false;
+
+      let progress = scrollY / (viewportH * 0.55);
+      progress = Math.max(0, Math.min(progress, 1));
+
       const scale = startScale + (1 - startScale) * progress;
 
-      const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
       let yPos = startY - scrollY;
       if (yPos < 0) yPos = 0;
 
@@ -73,4 +99,13 @@
 
     document.addEventListener("scroll", onUpdate, { passive: true });
     window.addEventListener("resize", onUpdate, { passive: true });
+
+    cleanupFns.push(function() {
+      document.removeEventListener("scroll", onUpdate);
+      window.removeEventListener("resize", onUpdate);
+    });
   }
+
+  initScrollMorph();
+  document.addEventListener('astro:page-load', initScrollMorph);
+</script>

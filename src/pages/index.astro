@@ -32,15 +32,23 @@ import globalSettings from "../content/global-settings/index.json";
       </div>
       <div slot="text" class="w-full max-w-70 md:max-w-6xl mx-auto">
         <h1
-          class="font-display font-extralight text-[clamp(1.5rem,4vw,3.5rem)] leading-[1.2] tracking-[-0.01em] text-text text-center"
+          class="font-display font-light text-[clamp(1.5rem,4vw,3.5rem)] leading-[1.15] tracking-[-0.01em] text-text text-center"
         >
-          Hi! I'm <span class="text-accent">Ivan</span>, a freelance <br
-            class="hidden md:block"
+          <Fragment
+            set:html={globalSettings.headline
+              .split("\n")
+              .map((line) => {
+                const parts = line
+                  .split(/(\*\*[^*]+\*\*)/g)
+                  .map((part) =>
+                    part.startsWith("**") && part.endsWith("**")
+                      ? `<span class="text-accent">${part.slice(2, -2)}</span>`
+                      : part,
+                  );
+                return parts.join("");
+              })
+              .join("<br/>")}
           />
-          <span class="text-accent">Motion Designer</span> and <span
-            class="text-accent">Video Editor</span
-          ><br class="hidden md:block" />
-          based in Barcelona.
         </h1>
       </div>
     </HeroScrollMorph>

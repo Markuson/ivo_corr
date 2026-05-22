@@ -23,7 +23,11 @@ const blurId = project.data.hoverGifId || project.data.thumbnailId;
 const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600/${blurId}` : null;
 ---
 
-<div class="group relative overflow-hidden bg-text/10">
+<div
+  class="group relative overflow-hidden bg-text/10 aspect-video"
+  transition:name={`project-thumb-${project.id}`}
+  transition:animate="morph"
+>
   {
     blurUrl && (
       <img
@@ -45,13 +49,11 @@ const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600/${blurId}` : null;
         decoding="async"
         data-thumbnail={thumbnailUrl}
         data-gif={gifUrl}
-        transition:name={`project-thumb-${project.id}`}
-        transition:animate="morph"
         class="relative block w-full group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-300 group-hover:opacity-0 motion-reduce:group-hover:opacity-100"
         onerror="this.onerror=null;var p=this.parentElement;if(p){p.style.display='flex';p.style.alignItems='center';p.style.justifyContent='center';p.style.aspectRatio='16 / 9';p.querySelectorAll('img').forEach(function(i){i.style.display='none'})};var f=this.parentElement&&this.parentElement.querySelector('.pf-fallback');if(f){f.style.display='block';f.style.width='48px';f.style.height='48px'}"
       />
     ) : (
-<div class="flex items-center justify-center aspect-[4/3] text-text/20">
+<div class="flex items-center justify-center w-full h-full text-text/20">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="3" />
           <polyline points="7,5 5,7 7,9" />
@@ -99,21 +101,34 @@ const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600/${blurId}` : null;
 </div>
 
 <script>
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  let thumbnailsBound = false;
 
-  document.querySelectorAll<HTMLElement>("[data-gif-src]").forEach((el) => {
-    if (reducedMotion) {
-      el.remove();
-      return;
-    }
-    const parent = el.closest(".group");
-    if (!parent) return;
-    parent.addEventListener("mouseenter", () => {
-      if (!el.getAttribute("src")) {
-        el.setAttribute("src", el.dataset.gifSrc!);
+  function initThumbnails() {
+    if (thumbnailsBound) return;
+    thumbnailsBound = true;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    document.querySelectorAll<HTMLElement>("[data-gif-src]").forEach((el) => {
+      if (reducedMotion) {
+        el.remove();
+        return;
       }
+      const parent = el.closest(".group");
+      if (!parent) return;
+      parent.addEventListener("mouseenter", () => {
+        if (!el.getAttribute("src")) {
+          el.setAttribute("src", el.dataset.gifSrc!);
+        }
+      });
     });
+  }
+
+  initThumbnails();
+  document.addEventListener('astro:page-load', function() {
+    thumbnailsBound = false;
+    initThumbnails();
   });
 </script>

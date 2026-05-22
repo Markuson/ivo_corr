@@ -1,6 +1,23 @@
 {
   "name": "Ivan Correyero",
-  "role": "Motion Designer & Animator",
-  "bio": "Motion designer specialized in creating immersive animations and visual experiences. Available for freelance and collaboration.",
+  "headline": "Hi! I'm **Ivan**, a freelance\n**Motion Designer** and **Video Editor** \nbased in Barcelona.",
+  "infoModalHeadline": "Hi! I'm Ivan, a freelance Motion Designer & Animator based in Barcelona.",
+  "bio": "I enjoy creating playful, relatable and eye-catching work. Every frame counts!\n\nIf you are interested in collaborating or you just wanna say hi, feel free to _send me an email :)_",
+  "areasOfWork": [
+    "Animation",
+    "Motion Designer",
+    "Creative Direction",
+    "algo",
+    "algo mas",
+    "un poco más",
+    "tambien esto"
+  ],
+  "selectedClients": [
+    "Spotify",
+    "Adidas",
+    "Los Pollos Hermanos",
+    "otro",
+    "y saun otro"
+  ],
   "email": "hello@ivocorr.com"
 }

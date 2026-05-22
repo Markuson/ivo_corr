@@ -52,12 +52,15 @@ const globalSettings = defineCollection({
   type: 'data',
   schema: z.object({
     name: z.string().min(2).max(100),
-    role: z.string().min(2).max(120),
+    headline: z.string().min(10).max(500),
+    infoModalHeadline: z.string().min(10).max(500),
     bio: z.string().min(10).max(2000),
+    areasOfWork: z.array(z.string()).optional(),
+    selectedClients: z.array(z.string()).optional(),
     email: z.string().email(),
     linkedinUrl: z.string().url().nullable().optional(),
     instagramUrl: z.string().url().nullable().optional(),
-    vimeoUrl: z.string().url().nullable().optional(),
+    behanceUrl: z.string().url().nullable().optional(),
   }),
 });
 

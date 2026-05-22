@@ -4,7 +4,7 @@ import globalSettings from "../content/global-settings/index.json";
 
 <div
   id="contact-modal"
-  class="contact-modal-overlay fixed inset-0 z-[1100] flex items-stretch justify-end opacity-0 pointer-events-none transition-opacity duration-[var(--transition-base)]"
+  class="contact-modal-overlay fixed inset-0 z-[1100] flex items-stretch justify-end"
   role="dialog"
   aria-modal="true"
   aria-label="Contact form"
@@ -14,7 +14,7 @@ import globalSettings from "../content/global-settings/index.json";
   <div class="contact-modal-backdrop absolute inset-0 bg-dark/70"></div>
 
   <!-- Sliding drawer panel -->
-  <div class="contact-modal-panel relative w-full max-w-md bg-accent text-white flex flex-col translate-x-full transition-transform duration-[var(--transition-base)] ease-out">
+  <div class="contact-modal-panel relative w-full max-w-md bg-accent text-white flex flex-col">
 
     <!-- Close button -->
     <button
@@ -89,12 +89,35 @@ import globalSettings from "../content/global-settings/index.json";
   </div>
 </div>
 
+<style is:global>
+  .contact-modal-overlay {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .contact-modal-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .contact-modal-panel {
+    transform: translateX(100%);
+    transition: transform 0.25s ease-out;
+  }
+  .contact-modal-overlay.is-open .contact-modal-panel {
+    transform: translateX(0);
+  }
+</style>
+
 <script>
   var CONTACT_GLOBAL_LISTENERS = false;
+  var contactSavedScrollY = 0;
 
   function lockBodyScroll() {
+    contactSavedScrollY = window.scrollY;
     var scrollWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = '-' + contactSavedScrollY + 'px';
+    document.body.style.width = '100%';
     if (scrollWidth > 0) {
       document.body.style.paddingRight = scrollWidth + 'px';
     }
@@ -102,7 +125,11 @@ import globalSettings from "../content/global-settings/index.json";
 
   function unlockBodyScroll() {
     document.body.style.overflow = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
     document.body.style.paddingRight = '';
+    window.scrollTo(0, contactSavedScrollY);
   }
 
   function getContactOverlay() {
@@ -112,13 +139,7 @@ import globalSettings from "../content/global-settings/index.json";
   function openContactModal() {
     var overlay = getContactOverlay();
     if (!overlay) return;
-    var panel = overlay.querySelector('.contact-modal-panel');
-    overlay.classList.remove('pointer-events-none');
-    overlay.classList.add('pointer-events-auto');
-    overlay.style.opacity = '1';
-    if (panel) {
-      panel.classList.remove('translate-x-full');
-    }
+    overlay.classList.add('is-open');
     lockBodyScroll();
     requestAnimationFrame(function () {
       var nameInput = overlay.querySelector('#contact-name');
@@ -131,19 +152,13 @@ import globalSettings from "../content/global-settings/index.json";
   function closeContactModal() {
     var overlay = getContactOverlay();
     if (!overlay) return;
-    var panel = overlay.querySelector('.contact-modal-panel');
-    overlay.style.opacity = '0';
-    if (panel) {
-      panel.classList.add('translate-x-full');
-    }
-    overlay.classList.add('pointer-events-none');
-    overlay.classList.remove('pointer-events-auto');
+    overlay.classList.remove('is-open');
     unlockBodyScroll();
   }
 
   function isContactOpen() {
     var overlay = getContactOverlay();
-    return overlay && overlay.classList.contains('pointer-events-auto');
+    return overlay && overlay.classList.contains('is-open');
   }
 
   function attachGlobalContactListeners() {
