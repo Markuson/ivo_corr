@@ -48,7 +48,7 @@
     if (!media) return;
 
     let ticking = false;
-    let wasPastHero = false;
+    let hasPassedHero = false;
 
     function updateScale() {
       const scrollY = window.scrollY;
@@ -62,19 +62,18 @@
       const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
 
       if (scrollY > heroHeight) {
-        wasPastHero = true;
+        hasPassedHero = true;
+      }
+
+      if (scrollY === 0) {
+        hasPassedHero = false;
+      }
+
+      if (hasPassedHero) {
         media.style.transform = `translateY(${startY}px) scale(${startScale})`;
         ticking = false;
         return;
       }
-
-      if (wasPastHero && scrollY > viewportH * 0.55) {
-        media.style.transform = `translateY(0px) scale(${startScale})`;
-        ticking = false;
-        return;
-      }
-
-      wasPastHero = false;
 
       let progress = scrollY / (viewportH * 0.55);
       progress = Math.max(0, Math.min(progress, 1));
