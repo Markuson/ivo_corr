@@ -7,6 +7,7 @@ export default config({
     : {
         kind: "github",
         repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "owner/repo",
+        allowedUsers: ["Markuson"],
       },
 
   singletons: {
