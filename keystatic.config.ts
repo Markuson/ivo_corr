@@ -6,7 +6,7 @@ export default config({
     ? { kind: "local" }
     : {
         kind: "github",
-        repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "owner/repo",
+        repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "Markuson/ivo_corr",
         allowedUsers: ["Markuson"],
       },
 
