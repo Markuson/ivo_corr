@@ -8,9 +8,16 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://ivocorr.com',
   // Static output with per-route SSR for the Keystatic admin at /keystatic.
   output: 'static',
   adapter: vercel(),
+  security: {
+    allowedDomains: [
+      { hostname: 'ivocorr.com', protocol: 'https' },
+      { hostname: '**.vercel.app', protocol: 'https' },
+    ],
+  },
   vite: {
     plugins: [tailwindcss()],
   },
