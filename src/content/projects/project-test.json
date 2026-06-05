@@ -8,12 +8,16 @@
   "hoverGifId": "portfolio/fuyrcijktemivfgz6kej",
   "mediaItems": [
     {
-      "type": "image",
-      "publicId": "portfolio/tmpnq5rrsbcqztxrnueg"
+      "type": "gif",
+      "publicId": "portfolio/fzltdklvxsakhldlsqe3"
     },
     {
       "type": "gif",
-      "publicId": "portfolio/fzltdklvxsakhldlsqe3"
+      "publicId": "portfolio/zxeeayvfyzdaeov8iq3k"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/tmpnq5rrsbcqztxrnueg"
     },
     {
       "type": "image",
@@ -22,10 +26,6 @@
     {
       "type": "image",
       "publicId": "portfolio/zby4ibzsf4ykhbqhca79"
-    },
-    {
-      "type": "gif",
-      "publicId": "portfolio/zxeeayvfyzdaeov8iq3k"
     },
     {
       "type": "image",
