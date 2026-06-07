@@ -37,8 +37,6 @@
   --text-6xl: 5rem;
 
   /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 300ms ease;
 }
 
 @custom-variant dark (&:is([data-theme="dark"] *));

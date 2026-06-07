@@ -10,10 +10,8 @@ const { framerateId, posterUrl, projectId } = Astro.props;
 
 <div
   class="project-video-player relative w-full aspect-video bg-text/5 overflow-hidden"
-  {...(projectId ? {
-    'transition:name': `project-thumb-${projectId}`,
-    'transition:animate': 'morph',
-  } : {})}
+  transition:name={projectId ? `project-thumb-${projectId}` : undefined}
+  transition:animate="morph"
 >
   {
     posterUrl && (

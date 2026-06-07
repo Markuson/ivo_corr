@@ -11,6 +11,8 @@ const { class: className = "w-10 h-10" } = Astro.props;
 <script>
   import lottie from 'lottie-web';
 
+  const instances = new WeakMap<Element, ReturnType<typeof lottie.loadAnimation>>();
+
   function initAnimatedLogos() {
     document.querySelectorAll('.animated-logo:not([data-initialized])').forEach(function (container) {
       container.setAttribute('data-initialized', '');
@@ -21,6 +23,8 @@ const { class: className = "w-10 h-10" } = Astro.props;
         loop: true,
         autoplay: true,
       });
+
+      instances.set(container, anim);
 
       anim.addEventListener('DOMLoaded', function () {
         var svg = container.querySelector('svg');
@@ -45,6 +49,17 @@ const { class: className = "w-10 h-10" } = Astro.props;
     });
   }
 
+  function destroyAnimatedLogos() {
+    document.querySelectorAll('.animated-logo[data-initialized]').forEach(function (container) {
+      const anim = instances.get(container);
+      if (anim) {
+        anim.destroy();
+        instances.delete(container);
+      }
+    });
+  }
+
   initAnimatedLogos();
   document.addEventListener('astro:page-load', initAnimatedLogos);
+  document.addEventListener('astro:before-swap', destroyAnimatedLogos);
 </script>
