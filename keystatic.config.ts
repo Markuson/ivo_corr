@@ -8,6 +8,9 @@ export default config({
         kind: "github",
         repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "Markuson/ivo_corr",
         allowedUsers: ["Markuson"],
+        ...(import.meta.env.PUBLIC_KEYSTATIC_ENTRY_BRANCH
+          ? { entryBranch: import.meta.env.PUBLIC_KEYSTATIC_ENTRY_BRANCH }
+          : {}),
       },
 
   singletons: {
