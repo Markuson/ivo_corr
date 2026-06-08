@@ -77,25 +77,36 @@
     flex-direction: column;
   }
 
-  /* Text block: natural flow, no sticky */
+  /* Text block: natural flow, no sticky — override h-dvh and sticky position from HTML */
   .hero-scroll-morph.is-mobile-static > .sticky {
-    position: relative;
-    height: auto;
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
     padding-top: 15dvh;
     padding-bottom: 4dvh;
   }
 
-  /* Video wrapper: relative flow, not absolute/sticky */
+  /* Remove the 25dvh push — designed for scroll-scrub layout only */
+  .hero-scroll-morph.is-mobile-static > .sticky > div {
+    transform: none !important;
+  }
+
+  /* Video wrapper: override absolute/h-full/z-10 from HTML classes, become flow element */
   .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper {
-    position: relative;
-    height: auto;
-    flex: 1;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    z-index: 0 !important;
     pointer-events: auto;
+    flex-shrink: 0;
   }
 
   .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper > .sticky {
-    position: relative;
-    height: auto;
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
     overflow: visible;
   }
 
