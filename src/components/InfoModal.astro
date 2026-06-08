@@ -11,7 +11,7 @@ function parseBioWithLinks(bio: string): string {
       const withLinks = line.split(/(_[^_]+_)/g).map((part) => {
         if (part.startsWith("_") && part.endsWith("_")) {
           const text = part.slice(1, -1);
-          return `<button type="button" class="bio-contact-trigger italic hover:opacity-70 transition-opacity bg-transparent border-none cursor-pointer font-body text-lg p-0 align-baseline">${text}</button>`;
+          return `<button type="button" class="bio-contact-trigger hover:opacity-70 transition-opacity bg-transparent border-none cursor-pointer font-body text-lg p-0 align-baseline [text-decoration:underline] [text-decoration-style:dashed] [text-underline-offset:3px]">${text}</button>`;
         }
         return part;
       });
