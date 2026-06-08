@@ -4,14 +4,14 @@ import globalSettings from "../content/global-settings/index.json";
 
 const currentYear = new Date().getFullYear();
 
-function parseBioWithLinks(bio: string, email: string): string {
+function parseBioWithLinks(bio: string): string {
   return bio
     .split("\n")
     .map((line) => {
       const withLinks = line.split(/(_[^_]+_)/g).map((part) => {
         if (part.startsWith("_") && part.endsWith("_")) {
           const text = part.slice(1, -1);
-          return `<a href="mailto:${email}" class="underline hover:opacity-70 transition-opacity">${text}</a>`;
+          return `<button type="button" class="bio-contact-trigger underline hover:opacity-70 transition-opacity bg-transparent border-none cursor-pointer font-body text-lg p-0 align-baseline">${text}</button>`;
         }
         return part;
       });
@@ -83,7 +83,7 @@ function parseBioWithLinks(bio: string, email: string): string {
           <!-- Body text -->
           <div class="font-body text-lg leading-relaxed space-y-4 mb-8">
             <div>
-              <Fragment set:html={parseBioWithLinks(globalSettings.bio, globalSettings.email)} />
+              <Fragment set:html={parseBioWithLinks(globalSettings.bio)} />
             </div>
           </div>
 
@@ -152,12 +152,12 @@ function parseBioWithLinks(bio: string, email: string): string {
         <!-- Right: contact -->
         <div class="flex items-center gap-6">
           <span class="opacity-50">CONTACT</span>
-          <button
-            class="info-contact-trigger hover:opacity-70 transition-opacity bg-transparent border-none cursor-pointer font-body text-sm tracking-wider"
-            data-open-contact="true"
+          <a
+            href={`mailto:${globalSettings.email}`}
+            class="hover:opacity-70 transition-opacity font-body text-sm tracking-wider"
           >
             {globalSettings.email}
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -314,16 +314,15 @@ function parseBioWithLinks(bio: string, email: string): string {
       });
     }
 
-    var contactTrigger = overlay.querySelector(".info-contact-trigger");
-    if (
-      contactTrigger &&
-      !contactTrigger.hasAttribute("data-info-contact-bound")
-    ) {
-      contactTrigger.setAttribute("data-info-contact-bound", "");
-      contactTrigger.addEventListener("click", function () {
-        document.dispatchEvent(new CustomEvent("open-contact-modal"));
-      });
-    }
+    var bioTriggers = overlay.querySelectorAll(".bio-contact-trigger");
+    bioTriggers.forEach(function (trigger) {
+      if (!trigger.hasAttribute("data-bio-contact-bound")) {
+        trigger.setAttribute("data-bio-contact-bound", "");
+        trigger.addEventListener("click", function () {
+          document.dispatchEvent(new CustomEvent("open-contact-modal"));
+        });
+      }
+    });
   }
 
   attachGlobalInfoListeners();
