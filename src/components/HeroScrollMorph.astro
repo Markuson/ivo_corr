@@ -64,107 +64,101 @@
   .hero-scroll-hint__icon {
     animation: scroll-hint-pulse 1.8s ease-in-out infinite;
   }
-
-  /* ── Mobile portrait static fallback ──────────────────────────────────────
-     When JS detects portrait mobile, it adds .is-mobile-static to the root.
-     We switch the layout from the tall scroll-scrub container to a normal
-     single-viewport column: text on top, video below, no sticky magic.
-  ── */
-  .hero-scroll-morph.is-mobile-static {
-    height: auto;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Text block: natural flow, no sticky — override h-dvh and sticky position from HTML */
-  .hero-scroll-morph.is-mobile-static > .sticky {
-    position: relative !important;
-    top: auto !important;
-    height: auto !important;
-    padding-top: 15dvh;
-    padding-bottom: 4dvh;
-  }
-
-  /* Remove the 25dvh push — designed for scroll-scrub layout only */
-  .hero-scroll-morph.is-mobile-static > .sticky > div {
-    transform: none !important;
-  }
-
-  /* Video wrapper: override absolute/h-full/z-10 from HTML classes, become flow element */
-  .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    width: 100% !important;
-    height: auto !important;
-    z-index: 0 !important;
-    pointer-events: auto;
-    flex-shrink: 0;
-  }
-
-  .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper > .sticky {
-    position: relative !important;
-    top: auto !important;
-    height: auto !important;
-    overflow: visible;
-  }
-
-  /* Video element: full width, natural aspect-ratio, no transforms */
-  .hero-scroll-morph.is-mobile-static .hero-scroll-morph__media {
-    transform: none !important;
-    will-change: auto;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-
-  /* Hide scroll hint on mobile static — it suggests scroll-scrub which isn't active */
-  .hero-scroll-morph.is-mobile-static .hero-scroll-hint {
-    display: none;
-  }
 </style>
 
 <script>
   let cleanupFns: (() => void)[] = [];
 
   function isPortraitMobile(): boolean {
-    // >= covers square viewports (width === height), which also need the static path
     return window.innerWidth < 768 && window.innerHeight >= window.innerWidth;
+  }
+
+  // Apply inline styles for the mobile static layout.
+  // We use inline styles (not CSS classes) to guarantee they beat Tailwind utility classes.
+  function applyMobileStatic(
+    root: HTMLElement,
+    textWrapper: HTMLElement,
+    textInner: HTMLElement,
+    videoWrapper: HTMLElement,
+    videoStickyInner: HTMLElement,
+    media: HTMLElement,
+    hint: HTMLElement | null,
+  ) {
+    // Root: flex column, natural height
+    root.style.cssText = "height:auto; min-height:100dvh; display:flex; flex-direction:column;";
+
+    // Text block: relative flow, remove sticky/h-dvh
+    textWrapper.style.cssText = "position:relative; height:auto; padding-top:15dvh; padding-bottom:4dvh;";
+
+    // Text inner: remove the 25dvh push
+    textInner.style.cssText = "transform:none;";
+
+    // Video wrapper: relative flow, remove absolute/h-full/z-10
+    videoWrapper.style.cssText = "position:relative; top:auto; left:auto; width:100%; height:auto; z-index:0; pointer-events:auto;";
+
+    // Video sticky inner: relative, remove sticky/h-dvh
+    videoStickyInner.style.cssText = "position:relative; top:auto; height:auto; overflow:visible;";
+
+    // Media: full width, natural aspect ratio, no transforms
+    media.style.cssText = "transform:none; will-change:auto; width:100%; height:auto; aspect-ratio:16/9; opacity:1;";
+
+    // Hide scroll hint
+    if (hint) hint.style.display = "none";
+  }
+
+  // Remove all inline styles set by applyMobileStatic so the scroll-scrub path takes over.
+  function removeMobileStatic(
+    root: HTMLElement,
+    textWrapper: HTMLElement,
+    textInner: HTMLElement,
+    videoWrapper: HTMLElement,
+    videoStickyInner: HTMLElement,
+    media: HTMLElement,
+    hint: HTMLElement | null,
+  ) {
+    root.style.cssText = "";
+    textWrapper.style.cssText = "";
+    textInner.style.cssText = "";
+    videoWrapper.style.cssText = "";
+    videoStickyInner.style.cssText = "";
+    media.style.cssText = "";
+    if (hint) {
+      hint.style.display = "";
+      hint.classList.remove("is-hidden");
+    }
   }
 
   function initScrollMorph() {
     cleanupFns.forEach((fn) => fn());
     cleanupFns = [];
 
-    const root = document.querySelector(".hero-scroll-morph") as HTMLElement | null;
-    const hint = document.querySelector(".hero-scroll-hint") as HTMLElement | null;
-    const media = document.querySelector(".hero-scroll-morph__media") as HTMLElement | null;
+    const root        = document.querySelector(".hero-scroll-morph") as HTMLElement | null;
+    const textWrapper = root?.querySelector(":scope > .sticky") as HTMLElement | null;
+    const textInner   = textWrapper?.querySelector(":scope > div") as HTMLElement | null;
+    const videoWrapper = root?.querySelector(".hero-scroll-morph__video-wrapper") as HTMLElement | null;
+    const videoStickyInner = videoWrapper?.querySelector(":scope > .sticky") as HTMLElement | null;
+    const media       = document.querySelector(".hero-scroll-morph__media") as HTMLElement | null;
+    const hint        = document.querySelector(".hero-scroll-hint") as HTMLElement | null;
 
-    // Always reset state at the start of each init so re-init on
-    // orientation change / SPA navigation starts from a clean slate.
-    if (root) root.classList.remove("is-mobile-static");
-    if (hint) hint.classList.remove("is-hidden");
+    if (!root || !textWrapper || !textInner || !videoWrapper || !videoStickyInner || !media) return;
 
     // ── Portrait mobile (including square): static autoplay fallback ────────
     // UX spec: degrade to static autoplay when scroll-scrub is unstable on mobile.
-    // This also fixes the video/H1 overlap — the static layout stacks them.
+    // Inline styles beat Tailwind utility classes without any specificity battle.
     if (isPortraitMobile()) {
-      if (root) root.classList.add("is-mobile-static");
-      if (hint) hint.classList.add("is-hidden");
-      // Ensure media is fully visible at full opacity (covers prefers-reduced-motion too)
-      if (media) media.style.opacity = "1";
+      applyMobileStatic(root, textWrapper, textInner, videoWrapper, videoStickyInner, media, hint);
       return; // no scroll listener attached
     }
+
+    // Not portrait mobile — ensure clean state
+    removeMobileStatic(root, textWrapper, textInner, videoWrapper, videoStickyInner, media, hint);
 
     // ── prefers-reduced-motion ─────────────────────────────────────────────
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      if (media) media.style.opacity = '1';
+      media.style.opacity = '1';
       return;
     }
-
-    if (!media) return;
 
     let ticking = false;
     let hasPassedHero = false;
@@ -175,19 +169,14 @@
       if (!viewportH) { ticking = false; return; }
       const heroHeight = viewportH * 2;
 
-      // Desktop / landscape-mobile: scroll scrub path.
-      // landscape-mobile used startY = viewportH * 0.4 in the old code — preserve that.
+      // Desktop / landscape-mobile scroll scrub path.
+      // landscape-mobile preserves old startY = 0.4 to avoid regression.
       const isLandscapeMobile = window.innerWidth < 768 && window.innerWidth > window.innerHeight;
       const startScale = 0.4;
       const startY = isLandscapeMobile ? viewportH * 0.4 : viewportH * 0.5;
 
-      if (scrollY > heroHeight) {
-        hasPassedHero = true;
-      }
-
-      if (scrollY === 0) {
-        hasPassedHero = false;
-      }
+      if (scrollY > heroHeight) hasPassedHero = true;
+      if (scrollY === 0) hasPassedHero = false;
 
       if (hasPassedHero) {
         media.style.transform = `translateY(${startY}px) scale(${startScale})`;
@@ -200,19 +189,14 @@
       progress = Math.max(0, Math.min(progress, 1));
 
       const scale = startScale + (1 - startScale) * progress;
-
       let yPos = startY - scrollY;
       if (yPos < 0) yPos = 0;
 
       media.style.transform = `translateY(${yPos}px) scale(${scale})`;
 
-      // Fade out scroll hint immediately on any scroll
       if (hint) {
-        if (scrollY > 0) {
-          hint.classList.add('is-hidden');
-        } else {
-          hint.classList.remove('is-hidden');
-        }
+        if (scrollY > 0) hint.classList.add('is-hidden');
+        else hint.classList.remove('is-hidden');
       }
 
       ticking = false;
@@ -228,8 +212,6 @@
     }
 
     function onResize() {
-      // Re-evaluate the mobile/desktop branch on resize or orientation change.
-      // This handles DevTools resize and real device rotation.
       initScrollMorph();
     }
 
