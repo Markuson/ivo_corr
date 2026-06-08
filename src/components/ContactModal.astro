@@ -1,5 +1,7 @@
 ---
 import globalSettings from "../content/global-settings/index.json";
+
+const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
 ---
 
 <div
@@ -27,24 +29,32 @@ import globalSettings from "../content/global-settings/index.json";
       </svg>
     </button>
 
-    <!-- Form content -->
-    <div class="flex-1 flex flex-col justify-center px-8 md:px-12 py-20">
-      <!-- Title -->
+    <!-- Default: form view -->
+    <div class="contact-form-view flex-1 flex flex-col justify-center px-8 md:px-12 py-20">
       <h2 class="font-display italic text-3xl md:text-4xl text-white mb-12">
         Let's talk!
       </h2>
 
-      <!-- Form -->
-      <form class="contact-form flex flex-col gap-8" action={`mailto:${globalSettings.email}`} method="GET" enctype="text/plain">
+      <form id="contact-form" class="flex flex-col gap-8" novalidate>
+        <!-- Web3Forms access key (never shown to user) -->
+        <input type="hidden" name="access_key" value={web3formsKey} />
+        <!-- Recipient email -->
+        <input type="hidden" name="to" value={globalSettings.email} />
+        <!-- Subject prefix for easy inbox filtering -->
+        <input type="hidden" name="subject" value={`New message from ivocorr.com`} />
+        <!-- Honeypot anti-spam -->
+        <input type="checkbox" name="botcheck" style="display:none" />
+
         <!-- Name -->
         <div>
           <label for="contact-name" class="sr-only">Name</label>
           <input
             type="text"
             id="contact-name"
-            name="subject"
+            name="name"
             placeholder="Name"
             required
+            autocomplete="name"
             class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors"
           />
         </div>
@@ -58,6 +68,7 @@ import globalSettings from "../content/global-settings/index.json";
             name="email"
             placeholder="Email"
             required
+            autocomplete="email"
             class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors"
           />
         </div>
@@ -67,7 +78,7 @@ import globalSettings from "../content/global-settings/index.json";
           <label for="contact-message" class="sr-only">Message</label>
           <textarea
             id="contact-message"
-            name="body"
+            name="message"
             placeholder="Message"
             rows="3"
             required
@@ -75,16 +86,38 @@ import globalSettings from "../content/global-settings/index.json";
           ></textarea>
         </div>
 
+        <!-- Error message -->
+        <p id="contact-error" class="text-white/70 font-body text-sm hidden" role="alert"></p>
+
         <!-- Submit -->
         <div class="pt-4">
           <button
             type="submit"
-            class="inline-block px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display italic text-lg hover:bg-white/20 transition-colors"
+            id="contact-submit"
+            class="inline-flex items-center gap-3 px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display italic text-lg hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Send
+            <span id="contact-submit-label">Send</span>
+            <svg id="contact-spinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
           </button>
         </div>
       </form>
+    </div>
+
+    <!-- Success view (hidden by default) -->
+    <div class="contact-success-view hidden flex-1 flex flex-col justify-center px-8 md:px-12 py-20">
+      <h2 class="font-display italic text-3xl md:text-4xl text-white mb-6">
+        Message sent!
+      </h2>
+      <p class="font-body text-white/80 text-base leading-relaxed mb-12">
+        Thanks for reaching out. I'll get back to you soon.
+      </p>
+      <button
+        class="contact-close-after-success inline-block px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display italic text-lg hover:bg-white/20 transition-colors w-fit"
+      >
+        Close
+      </button>
     </div>
 
   </div>
@@ -138,16 +171,35 @@ import globalSettings from "../content/global-settings/index.json";
     return document.getElementById('contact-modal');
   }
 
+  function resetContactForm() {
+    var overlay = getContactOverlay();
+    if (!overlay) return;
+    var form = overlay.querySelector('#contact-form');
+    var formView = overlay.querySelector('.contact-form-view');
+    var successView = overlay.querySelector('.contact-success-view');
+    var errorEl = overlay.querySelector('#contact-error');
+    var submitBtn = overlay.querySelector('#contact-submit');
+    var submitLabel = overlay.querySelector('#contact-submit-label');
+    var spinner = overlay.querySelector('#contact-spinner');
+
+    if (form) form.reset();
+    if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
+    if (submitBtn) submitBtn.removeAttribute('disabled');
+    if (submitLabel) submitLabel.textContent = 'Send';
+    if (spinner) spinner.classList.add('hidden');
+    if (formView) formView.classList.remove('hidden');
+    if (successView) successView.classList.add('hidden');
+  }
+
   function openContactModal() {
     var overlay = getContactOverlay();
     if (!overlay) return;
+    resetContactForm();
     overlay.classList.add('is-open');
     lockBodyScroll();
     requestAnimationFrame(function () {
       var nameInput = overlay.querySelector('#contact-name');
-      if (nameInput) {
-        nameInput.focus();
-      }
+      if (nameInput) nameInput.focus();
     });
   }
 
@@ -160,7 +212,7 @@ import globalSettings from "../content/global-settings/index.json";
 
   function isContactOpen() {
     var overlay = getContactOverlay();
-    return overlay && overlay.classList.contains('is-open');
+    return overlay ? overlay.classList.contains('is-open') : false;
   }
 
   function attachGlobalContactListeners() {
@@ -191,6 +243,64 @@ import globalSettings from "../content/global-settings/index.json";
       backdrop.addEventListener('click', function () {
         closeContactModal();
         document.dispatchEvent(new CustomEvent('close-contact-modal'));
+      });
+    }
+
+    var closeAfterSuccess = overlay.querySelector('.contact-close-after-success');
+    if (closeAfterSuccess && !closeAfterSuccess.hasAttribute('data-contact-success-bound')) {
+      closeAfterSuccess.setAttribute('data-contact-success-bound', '');
+      closeAfterSuccess.addEventListener('click', function () {
+        closeContactModal();
+        document.dispatchEvent(new CustomEvent('close-contact-modal'));
+      });
+    }
+
+    var form = overlay.querySelector('#contact-form');
+    if (form && !form.hasAttribute('data-contact-form-bound')) {
+      form.setAttribute('data-contact-form-bound', '');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var submitBtn = overlay.querySelector('#contact-submit');
+        var submitLabel = overlay.querySelector('#contact-submit-label');
+        var spinner = overlay.querySelector('#contact-spinner');
+        var errorEl = overlay.querySelector('#contact-error');
+        var formView = overlay.querySelector('.contact-form-view');
+        var successView = overlay.querySelector('.contact-success-view');
+
+        // Set loading state
+        if (submitBtn) submitBtn.setAttribute('disabled', '');
+        if (submitLabel) submitLabel.textContent = 'Sending…';
+        if (spinner) spinner.classList.remove('hidden');
+        if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
+
+        var data = new FormData(form);
+        var object = {};
+        data.forEach(function (value, key) { object[key] = value; });
+
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(object)
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (json) {
+            if (json.success) {
+              if (formView) formView.classList.add('hidden');
+              if (successView) { successView.classList.remove('hidden'); successView.classList.add('flex'); }
+            } else {
+              throw new Error(json.message || 'Something went wrong. Please try again.');
+            }
+          })
+          .catch(function (err) {
+            if (submitBtn) submitBtn.removeAttribute('disabled');
+            if (submitLabel) submitLabel.textContent = 'Send';
+            if (spinner) spinner.classList.add('hidden');
+            if (errorEl) {
+              errorEl.textContent = err.message || 'Something went wrong. Please try again.';
+              errorEl.classList.remove('hidden');
+            }
+          });
       });
     }
   }
