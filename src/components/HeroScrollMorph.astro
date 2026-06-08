@@ -12,6 +12,26 @@
     </div>
   </div>
 
+  <!-- SCROLL HINT: Fades out immediately on scroll -->
+  <div
+    class="hero-scroll-hint fixed bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none motion-reduce:hidden"
+    aria-hidden="true"
+  >
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="hero-scroll-hint__icon text-text"
+    >
+      <path d="M12 5v14M6 13l6 6 6-6" />
+    </svg>
+  </div>
+
   <!-- STICKY VIDEO WRAPPER -->
   <div class="absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
     <div
@@ -26,12 +46,34 @@
   </div>
 </div>
 
+<style>
+  @keyframes scroll-hint-pulse {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+
+  .hero-scroll-hint {
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .hero-scroll-hint.is-hidden {
+    opacity: 0;
+  }
+
+  .hero-scroll-hint__icon {
+    animation: scroll-hint-pulse 1.8s ease-in-out infinite;
+  }
+</style>
+
 <script>
   let cleanupFns: (() => void)[] = [];
 
   function initScrollMorph() {
     cleanupFns.forEach((fn) => fn());
     cleanupFns = [];
+
+    const hint = document.querySelector(".hero-scroll-hint") as HTMLElement | null;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -71,6 +113,7 @@
 
       if (hasPassedHero) {
         media.style.transform = `translateY(${startY}px) scale(${startScale})`;
+        if (hint) hint.classList.add('is-hidden');
         ticking = false;
         return;
       }
@@ -84,6 +127,16 @@
       if (yPos < 0) yPos = 0;
 
       media.style.transform = `translateY(${yPos}px) scale(${scale})`;
+
+      // Fade out scroll hint immediately on any scroll
+      if (hint) {
+        if (scrollY > 0) {
+          hint.classList.add('is-hidden');
+        } else {
+          hint.classList.remove('is-hidden');
+        }
+      }
+
       ticking = false;
     }
 

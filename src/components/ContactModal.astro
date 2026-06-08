@@ -55,6 +55,7 @@ import globalSettings from "../content/global-settings/index.json";
           <input
             type="email"
             id="contact-email"
+            name="email"
             placeholder="Email"
             required
             class="w-full bg-transparent border-0 border-b border-white/40 pb-3 text-white font-body text-base placeholder:text-white/50 focus:outline-none focus:border-white transition-colors"
@@ -168,16 +169,6 @@ import globalSettings from "../content/global-settings/index.json";
 
     if (window.__ivocorr_modals) {
       window.__ivocorr_modals.register('contact-modal', openContactModal, closeContactModal, isContactOpen);
-    } else {
-      // Fallback
-      document.addEventListener('open-contact-modal', openContactModal);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && isContactOpen()) {
-          closeContactModal();
-          var contactTrigger = document.querySelector('.info-contact-trigger');
-          if (contactTrigger) contactTrigger.focus();
-        }
-      });
     }
   }
 

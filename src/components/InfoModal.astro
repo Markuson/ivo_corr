@@ -82,9 +82,9 @@ function parseBioWithLinks(bio: string, email: string): string {
 
           <!-- Body text -->
           <div class="font-body text-lg leading-relaxed space-y-4 mb-8">
-            <p class="contents">
+            <div>
               <Fragment set:html={parseBioWithLinks(globalSettings.bio, globalSettings.email)} />
-            </p>
+            </div>
           </div>
 
           <!-- Info Grid -->
@@ -324,16 +324,6 @@ function parseBioWithLinks(bio: string, email: string): string {
         document.dispatchEvent(new CustomEvent("open-contact-modal"));
       });
     }
-
-    overlay
-      .querySelectorAll('a[href^="/#"]:not([data-info-nav-bound])')
-      .forEach(function (link) {
-        link.setAttribute("data-info-nav-bound", "");
-        link.addEventListener("click", function () {
-          closeInfoModal();
-          document.dispatchEvent(new CustomEvent("close-info-modal"));
-        });
-      });
   }
 
   attachGlobalInfoListeners();
