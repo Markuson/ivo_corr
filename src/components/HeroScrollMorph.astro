@@ -2,7 +2,7 @@
 
 ---
 
-<div class="relative w-full h-[200dvh] bg-bg">
+<div class="hero-scroll-morph relative w-full h-[200dvh] bg-bg">
   <!-- STICKY TEXT: Stays fixed at the top behind the video -->
   <div
     class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start z-0 text-center"
@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <!-- SCROLL HINT: Fades out immediately on scroll -->
+  <!-- SCROLL HINT: Fades out immediately on scroll (hidden on mobile-static path) -->
   <div
     class="hero-scroll-hint fixed bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none motion-reduce:hidden"
     aria-hidden="true"
@@ -33,7 +33,7 @@
   </div>
 
   <!-- STICKY VIDEO WRAPPER -->
-  <div class="absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
+  <div class="hero-scroll-morph__video-wrapper absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
     <div
       class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start pointer-events-none overflow-hidden"
     >
@@ -64,29 +64,95 @@
   .hero-scroll-hint__icon {
     animation: scroll-hint-pulse 1.8s ease-in-out infinite;
   }
+
+  /* ── Mobile portrait static fallback ──────────────────────────────────────
+     When JS detects portrait mobile, it adds .is-mobile-static to the root.
+     We switch the layout from the tall scroll-scrub container to a normal
+     single-viewport column: text on top, video below, no sticky magic.
+  ── */
+  .hero-scroll-morph.is-mobile-static {
+    height: auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Text block: natural flow, no sticky */
+  .hero-scroll-morph.is-mobile-static > .sticky {
+    position: relative;
+    height: auto;
+    padding-top: 15dvh;
+    padding-bottom: 4dvh;
+  }
+
+  /* Video wrapper: relative flow, not absolute/sticky */
+  .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper {
+    position: relative;
+    height: auto;
+    flex: 1;
+    pointer-events: auto;
+  }
+
+  .hero-scroll-morph.is-mobile-static > .hero-scroll-morph__video-wrapper > .sticky {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Video element: full width, natural aspect-ratio, no transforms */
+  .hero-scroll-morph.is-mobile-static .hero-scroll-morph__media {
+    transform: none !important;
+    will-change: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Hide scroll hint on mobile static — it suggests scroll-scrub which isn't active */
+  .hero-scroll-morph.is-mobile-static .hero-scroll-hint {
+    display: none;
+  }
 </style>
 
 <script>
   let cleanupFns: (() => void)[] = [];
 
+  function isPortraitMobile(): boolean {
+    // >= covers square viewports (width === height), which also need the static path
+    return window.innerWidth < 768 && window.innerHeight >= window.innerWidth;
+  }
+
   function initScrollMorph() {
     cleanupFns.forEach((fn) => fn());
     cleanupFns = [];
 
+    const root = document.querySelector(".hero-scroll-morph") as HTMLElement | null;
     const hint = document.querySelector(".hero-scroll-hint") as HTMLElement | null;
+    const media = document.querySelector(".hero-scroll-morph__media") as HTMLElement | null;
 
+    // Always reset state at the start of each init so re-init on
+    // orientation change / SPA navigation starts from a clean slate.
+    if (root) root.classList.remove("is-mobile-static");
+    if (hint) hint.classList.remove("is-hidden");
+
+    // ── Portrait mobile (including square): static autoplay fallback ────────
+    // UX spec: degrade to static autoplay when scroll-scrub is unstable on mobile.
+    // This also fixes the video/H1 overlap — the static layout stacks them.
+    if (isPortraitMobile()) {
+      if (root) root.classList.add("is-mobile-static");
+      if (hint) hint.classList.add("is-hidden");
+      // Ensure media is fully visible at full opacity (covers prefers-reduced-motion too)
+      if (media) media.style.opacity = "1";
+      return; // no scroll listener attached
+    }
+
+    // ── prefers-reduced-motion ─────────────────────────────────────────────
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      const media = document.querySelector(
-        ".hero-scroll-morph__media",
-      ) as HTMLElement;
       if (media) media.style.opacity = '1';
       return;
     }
 
-    const media = document.querySelector(
-      ".hero-scroll-morph__media",
-    ) as HTMLElement;
     if (!media) return;
 
     let ticking = false;
@@ -95,13 +161,14 @@
     function updateScale() {
       const scrollY = window.scrollY;
       const viewportH = window.innerHeight;
+      if (!viewportH) { ticking = false; return; }
       const heroHeight = viewportH * 2;
 
-      const isMobile = window.innerWidth < 768;
-      const isLandscapeMobile =
-        isMobile && window.innerWidth > window.innerHeight;
-      const startScale = isMobile && !isLandscapeMobile ? 0.8 : 0.4;
-      const startY = isMobile ? viewportH * 0.4 : viewportH * 0.5;
+      // Desktop / landscape-mobile: scroll scrub path.
+      // landscape-mobile used startY = viewportH * 0.4 in the old code — preserve that.
+      const isLandscapeMobile = window.innerWidth < 768 && window.innerWidth > window.innerHeight;
+      const startScale = 0.4;
+      const startY = isLandscapeMobile ? viewportH * 0.4 : viewportH * 0.5;
 
       if (scrollY > heroHeight) {
         hasPassedHero = true;
@@ -149,12 +216,18 @@
       }
     }
 
+    function onResize() {
+      // Re-evaluate the mobile/desktop branch on resize or orientation change.
+      // This handles DevTools resize and real device rotation.
+      initScrollMorph();
+    }
+
     document.addEventListener("scroll", onUpdate, { passive: true });
-    window.addEventListener("resize", onUpdate, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     cleanupFns.push(function() {
       document.removeEventListener("scroll", onUpdate);
-      window.removeEventListener("resize", onUpdate);
+      window.removeEventListener("resize", onResize);
     });
   }
 
