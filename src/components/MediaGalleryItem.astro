@@ -15,7 +15,7 @@ const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
 const isGif = mediaItem.type === "gif";
 
 const src = `${baseUrl}/w_${maxWidth},f_auto,q_auto/${mediaItem.publicId}`;
-const blurSrc = `${baseUrl}/w_40,c_fill,e_blur:600/${mediaItem.publicId}`;
+const blurSrc = `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${mediaItem.publicId}`;
 ---
 
 <div class="media-gallery-item relative w-full overflow-hidden bg-text/5">

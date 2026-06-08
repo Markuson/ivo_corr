@@ -10,9 +10,35 @@ const heroProject = projects.sort((a, b) => a.data.order - b.data.order)[0];
 const heroVideoId = heroProject?.data.framerateId;
 
 import globalSettings from "../content/global-settings/index.json";
+
+const pageDescription =
+  "Motion design portfolio of Ivan Correyero — freelance Motion Designer and Video Editor based in Barcelona. Available for commercial and branded content work.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: globalSettings.name,
+  url: "https://ivocorr.com",
+  jobTitle: "Motion Designer & Video Editor",
+  description: globalSettings.infoModalHeadline,
+  email: `mailto:${globalSettings.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Barcelona",
+    addressCountry: "ES",
+  },
+};
 ---
 
-<BaseLayout title="ivocorr — Motion Portfolio">
+<BaseLayout
+  title="ivocorr — Motion Portfolio"
+  description={pageDescription}
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+    slot="head"
+  />
   <main>
     <HeroScrollMorph>
       <div slot="media" class="w-full h-full">
