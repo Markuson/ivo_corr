@@ -118,12 +118,13 @@ export default config({
         }),
         year: fields.text({
           label: "Year",
-          description: "Year the project was completed (e.g. 2025).",
+          description:
+            "Year the project was completed (e.g. 2025). Leave empty to hide it on the project page.",
           validation: {
-            length: { min: 4, max: 4 },
+            length: { max: 4 },
             pattern: {
-              regex: /^[0-9]{4}$/,
-              message: "Must be a 4-digit year (e.g. 2025).",
+              regex: /^(?:[0-9]{4})?$/,
+              message: "Must be a 4-digit year (e.g. 2025) or left empty.",
             },
           },
         }),

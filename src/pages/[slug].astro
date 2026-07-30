@@ -31,15 +31,19 @@ const pageTitle = project.data.client
   ? `${project.data.client} - ${project.data.title} — ivocorr`
   : `${project.data.title} — ivocorr`;
 
-const pageDescription = project.data.description
-  ? String(project.data.description).slice(0, 160)
+const singleLineDescription = project.data.description
+  ?.replace(/\s+/g, " ")
+  .trim();
+
+const pageDescription = singleLineDescription
+  ? singleLineDescription.slice(0, 160)
   : `Motion design work by Ivan Correyero — ${project.data.title}.`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoObject",
   name: project.data.title,
-  description: project.data.description ?? undefined,
+  description: singleLineDescription ?? undefined,
   ...(posterUrl ? { thumbnailUrl: posterUrl } : {}),
   ...(project.data.year ? { uploadDate: `${project.data.year}-01-01` } : {}),
   url: new URL(`/${project.id}`, Astro.site).toString(),
@@ -95,8 +99,8 @@ const jsonLd = {
           </div>
         </div>
         <div class="flex items-start">
-          <p class="text-text/70 text-lg leading-relaxed">
-            {project.data.description}
+          <p class="text-text/70 text-lg leading-relaxed whitespace-pre-line">
+            {project.data.description?.trim()}
           </p>
         </div>
       </div>
