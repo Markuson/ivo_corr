@@ -121,33 +121,43 @@ function parseBioWithLinks(bio: string): string {
         </span>
 
         <!-- Center: social -->
-        <div class="flex items-center gap-6">
-          <span class="opacity-50">SOCIAL</span>
-          <a
-            href={globalSettings.linkedinUrl || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:opacity-70 transition-opacity"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={globalSettings.instagramUrl || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:opacity-70 transition-opacity"
-          >
-            Instagram
-          </a>
-          <a
-            href={globalSettings.behanceUrl || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:opacity-70 transition-opacity"
-          >
-            Behance
-          </a>
-        </div>
+        {
+          (globalSettings.linkedinUrl || globalSettings.instagramUrl || globalSettings.behanceUrl) && (
+            <div class="flex items-center gap-6">
+              <span class="opacity-50">SOCIAL</span>
+              {globalSettings.linkedinUrl && (
+                <a
+                  href={globalSettings.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:opacity-70 transition-opacity"
+                >
+                  LinkedIn
+                </a>
+              )}
+              {globalSettings.instagramUrl && (
+                <a
+                  href={globalSettings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:opacity-70 transition-opacity"
+                >
+                  Instagram
+                </a>
+              )}
+              {globalSettings.behanceUrl && (
+                <a
+                  href={globalSettings.behanceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:opacity-70 transition-opacity"
+                >
+                  Behance
+                </a>
+              )}
+            </div>
+          )
+        }
 
         <!-- Right: contact -->
         <div class="flex items-center gap-6">

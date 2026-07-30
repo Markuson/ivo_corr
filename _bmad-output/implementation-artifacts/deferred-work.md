@@ -8,3 +8,6 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: none
   summary: Keystatic's `description` field help text for the projects collection ("Brief description shown in the portfolio grid") is inaccurate — `project.data.description` is only rendered on the project detail page (`[slug].astro`), never in the grid/thumbnail components.
   evidence: Confirmed via grep across `ProjectThumbnail.astro`/`index.astro` — no references to `description` there. Surfaced during the "Short Description" line-break rendering fix; unrelated to that change.
+- source_spec: `_bmad-output/implementation-artifacts/spec-about-modal-social-links.md`
+  summary: The LinkedIn/Instagram/Behance social links in the About modal footer (and the mailto contact link) use `target="_blank"` with no `aria-label` indicating they open in a new tab.
+  evidence: Pre-existing pattern in `InfoModal.astro`, unchanged by the conditional-visibility fix for empty social URLs; not introduced by this change.
