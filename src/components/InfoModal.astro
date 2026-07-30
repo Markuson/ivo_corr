@@ -154,7 +154,8 @@ function parseBioWithLinks(bio: string): string {
           <span class="opacity-50">CONTACT</span>
           <a
             href={`mailto:${globalSettings.email}`}
-            class="hover:opacity-70 transition-opacity font-body text-sm tracking-wider"
+            data-email={globalSettings.email}
+            class="info-contact-email hover:opacity-70 transition-opacity font-body text-sm tracking-wider"
           >
             {globalSettings.email}
           </a>
@@ -163,6 +164,14 @@ function parseBioWithLinks(bio: string): string {
     </div>
   </div>
 </div>
+
+<!-- Copy email toast (kept outside the modal overlay so it isn't clipped by the overlay's own opacity/pointer-events transition on close) -->
+<div
+  id="info-email-toast"
+  class="email-toast fixed bottom-8 left-1/2 -translate-x-1/2 z-[1010] bg-accent text-light font-body text-sm tracking-wider px-5 py-3 rounded-full pointer-events-none"
+  role="status"
+  aria-live="polite"
+></div>
 
 <style is:global>
   .info-modal-overlay {
@@ -181,6 +190,15 @@ function parseBioWithLinks(bio: string): string {
   .info-modal-overlay.is-open .info-modal-panel {
     opacity: 1;
   }
+  .email-toast {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .email-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 </style>
 
 <script>
@@ -188,6 +206,27 @@ function parseBioWithLinks(bio: string): string {
   var FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
   var INFO_GLOBAL_LISTENERS = false;
+  var EMAIL_TOAST_DURATION = 2500;
+  var emailToastTimer = null;
+
+  function showEmailToast() {
+    var toast = document.getElementById("info-email-toast");
+    if (!toast) return;
+    // Reset text content (even to the same string) so aria-live picks up a
+    // fresh mutation and re-announces on repeated consecutive copies.
+    toast.textContent = "";
+    toast.classList.add("is-visible");
+    if (emailToastTimer) {
+      clearTimeout(emailToastTimer);
+    }
+    requestAnimationFrame(function () {
+      toast.textContent = "Email copied to clipboard";
+    });
+    emailToastTimer = setTimeout(function () {
+      toast.classList.remove("is-visible");
+      emailToastTimer = null;
+    }, EMAIL_TOAST_DURATION);
+  }
 
   function getScrollbarWidth() {
     return window.innerWidth - document.documentElement.clientWidth;
@@ -323,6 +362,27 @@ function parseBioWithLinks(bio: string): string {
         });
       }
     });
+
+    var emailLink = overlay.querySelector(".info-contact-email");
+    if (emailLink && !emailLink.hasAttribute("data-email-copy-bound")) {
+      emailLink.setAttribute("data-email-copy-bound", "");
+      emailLink.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          return;
+        }
+        e.preventDefault();
+        var email = emailLink.getAttribute("data-email") || "";
+        navigator.clipboard
+          .writeText(email)
+          .then(showEmailToast)
+          .catch(function () {
+            window.location.href = emailLink.href;
+          });
+      });
+    }
   }
 
   attachGlobalInfoListeners();
