@@ -1,0 +1,234 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BackNavigation from "../components/BackNavigation.astro";
+import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
+import MediaGalleryItem from "../components/MediaGalleryItem.astro";
+import ScrollHint from "../components/ScrollHint.astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((p) => ({ params: { slug: p.id } }));
+}
+
+const { slug } = Astro.params;
+const projects = await getCollection("projects");
+const project = projects.find((p) => p.id === slug);
+
+if (!project) {
+  return Astro.redirect("/404");
+}
+
+const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+const posterUrl = project.data.thumbnailId
+  ? `https://res.cloudinary.com/${cloudName}/image/upload/w_1200,f_auto,q_auto/${project.data.thumbnailId}`
+  : undefined;
+
+const firstPair = project.data.mediaItems.slice(0, 2);
+const remainingItems = project.data.mediaItems.slice(2);
+
+const pageTitle = project.data.client
+  ? `${project.data.client} - ${project.data.title} — ivocorr`
+  : `${project.data.title} — ivocorr`;
+
+const singleLineDescription = project.data.description
+  ?.replace(/\s+/g, " ")
+  .trim();
+
+const pageDescription = singleLineDescription
+  ? singleLineDescription.slice(0, 160)
+  : `Motion design work by Ivan Correyero — ${project.data.title}.`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: project.data.title,
+  description: singleLineDescription ?? undefined,
+  ...(posterUrl ? { thumbnailUrl: posterUrl } : {}),
+  ...(project.data.year ? { uploadDate: `${project.data.year}-01-01` } : {}),
+  url: new URL(`/${project.id}`, Astro.site).toString(),
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={posterUrl}
+  ogType="article"
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+    slot="head"
+  />
+  <main class="pb-16">
+    <ScrollHint id="project-scroll-hint" class="hidden md:block" />
+
+    <!-- 1. Video principal — full width -->
+    {
+      project.data.framerateId && (
+        <div class="mb-16">
+          <ProjectVideoPlayer
+            framerateId={project.data.framerateId}
+            posterUrl={posterUrl}
+            projectId={project.id}
+          />
+        </div>
+      )
+    }
+
+    <div class="px-3 md:px-6">
+      <!-- 2. Título + año | Descripción -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-16">
+        <div>
+          <div class="flex items-start justify-between mb-2">
+            <h1
+              class="font-display text-[clamp(1.5rem,4vw,3rem)] leading-[1.1] tracking-[-0.01em]"
+            >
+              {
+                project.data.client
+                  ? `${project.data.client} - ${project.data.title}`
+                  : project.data.title
+              }
+            </h1>
+            {
+              project.data.year && (
+                <span class="text-text/40 text-lg tabular-nums shrink-0 ml-4">
+                  {project.data.year}
+                </span>
+              )
+            }
+          </div>
+        </div>
+        <div class="flex items-start">
+          <p class="text-text/70 text-lg leading-relaxed whitespace-pre-line">
+            {project.data.description?.trim()}
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. Primer par de imágenes/GIFs -->
+      {
+        firstPair.length > 0 && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-3 md:mb-6">
+            {firstPair.map((item) => (
+              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+            ))}
+          </div>
+        )
+      }
+
+      <!-- 4. Video secundario -->
+      {
+        project.data.secondaryFramerateId && (
+          <div class="mb-16">
+            <ProjectVideoPlayer
+              framerateId={project.data.secondaryFramerateId}
+              posterUrl={posterUrl}
+            />
+          </div>
+        )
+      }
+
+      <!-- 5. Descripción larga -->
+      {
+        project.data.intro && (
+          <div class="mb-16">
+            <p class="text-text/60 text-lg leading-relaxed whitespace-pre-line max-w-3xl">
+              {project.data.intro}
+            </p>
+          </div>
+        )
+      }
+
+      <!-- 6. Resto de imágenes/GIFs en pares -->
+      {
+        remainingItems.length > 0 && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+            {remainingItems.map((item) => (
+              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+            ))}
+          </div>
+        )
+      }
+
+      <div class="mt-16">
+        <BackNavigation />
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  let removeScrollListener: (() => void) | null = null;
+
+  function initProjectScrollHint() {
+    // Clean up any previously attached listener before (re)initializing —
+    // avoids double-binding when astro:page-load fires again.
+    if (removeScrollListener) {
+      removeScrollListener();
+      removeScrollListener = null;
+    }
+
+    // Query by id, never by the shared ".hero-scroll-hint" class: with Astro
+    // View Transitions keeping `document` alive across navigations, a query
+    // by class could pick up the home page's hint instance instead.
+    const hint = document.getElementById("project-scroll-hint");
+    if (!hint) return;
+
+    // Respect prefers-reduced-motion in JS rather than relying solely on
+    // the `motion-reduce:hidden` CSS utility: combined with `md:block` on
+    // this same element, which utility wins depends on Tailwind's generated
+    // cascade order, which is not guaranteed. Force-hide here so visibility
+    // does not depend on that order, then bail out without ever attaching
+    // the scroll listener.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hint.classList.add("is-hidden");
+      return;
+    }
+
+    let ticking = false;
+
+    function updateHint() {
+      const isScrollable =
+        document.documentElement.scrollHeight > window.innerHeight;
+      const atTop = window.scrollY === 0;
+
+      if (atTop && isScrollable) {
+        hint!.classList.remove("is-hidden");
+      } else {
+        hint!.classList.add("is-hidden");
+      }
+
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(updateHint);
+        ticking = true;
+      }
+    }
+
+    updateHint();
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+
+    removeScrollListener = () => {
+      document.removeEventListener("scroll", onScroll);
+    };
+  }
+
+  initProjectScrollHint();
+  document.addEventListener("astro:page-load", initProjectScrollHint);
+
+  // Unregister on navigation away so a stale listener from this page never
+  // survives to interfere with the home page's own scroll-hint instance.
+  document.addEventListener("astro:before-swap", () => {
+    if (removeScrollListener) {
+      removeScrollListener();
+      removeScrollListener = null;
+    }
+  });
+</script>

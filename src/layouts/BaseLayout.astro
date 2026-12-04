@@ -1,0 +1,172 @@
+---
+import ThemeToggle from "../components/ThemeToggle.astro";
+import AnimatedLogo from "../components/AnimatedLogo.astro";
+import InfoModal from "../components/InfoModal.astro";
+import ContactModal from "../components/ContactModal.astro";
+import { ViewTransitions } from "astro:transitions";
+import globalSettings from "../content/global-settings/index.json";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+}
+
+import "../fonts/fonts.css";
+import "../styles/global.css";
+
+const {
+  title = "ivocorr",
+  description = "Motion design portfolio of Ivan Correyero — freelance Motion Designer and Video Editor based in Barcelona.",
+  ogImage,
+  ogType = "website",
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Canonical -->
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Primary meta -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="ivocorr" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <!-- Font preloads (prevent FOIT before CSS is parsed) -->
+    <link rel="preload" href="/fonts/neue-montreal/NeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/editorial-new/EditorialNew-Regular.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Third-party resource hints -->
+    <link rel="preconnect" href="https://framerate.tv" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <link rel="dns-prefetch" href="https://framerate.tv" />
+
+    <!-- Critical inline script to prevent theme flash (FOUC) -->
+    <script is:inline>
+      var THEME_KEY = "ivocorr-theme";
+      function applyStoredTheme() {
+        var theme;
+        try {
+          theme = localStorage.getItem(THEME_KEY);
+        } catch (_) {}
+        if (!theme) {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+      applyStoredTheme();
+      document.addEventListener("astro:after-swap", applyStoredTheme);
+    </script>
+
+    <slot name="head" />
+    <ViewTransitions />
+  </head>
+  <body class="bg-bg text-text antialiased">
+    <header
+      class="fixed top-0 md:top-4 left-6 md:left-12 lg:left-60 right-6 md:right-12 lg:right-60 z-[500] flex items-center justify-between pointer-events-none"
+    >
+      <div class="flex items-center gap-4 pointer-events-auto">
+        <a href="/" aria-label="Home" class="flex items-center justify-center">
+          <AnimatedLogo class="w-12 h-12" />
+        </a>
+        <span
+          class="font-body font-light text-lg tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1"
+          >{globalSettings.name}</span
+        >
+      </div>
+
+      <div class="flex items-center gap-8 md:gap-12 pointer-events-auto">
+        <nav
+          aria-label="Primary"
+          class="flex items-center gap-6 font-body font-light text-lg tracking-[0.2em]"
+        >
+          <button
+            id="info-trigger"
+            class="bg-transparent border-none cursor-pointer font-body font-light text-lg tracking-[0.2em] text-text hover:opacity-70 transition-opacity"
+            aria-label="Open info"
+          >About me</button>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <slot />
+
+    <InfoModal />
+    <ContactModal />
+
+    <script is:inline>
+      window.__ivocorr_modals = {
+        _stack: [],
+        register: function (id, openFn, closeFn, isOpenFn) {
+          var self = this;
+          // Listen for open events on this specific modal id
+          document.addEventListener('open-' + id, function () {
+            self._stack.push(id);
+            openFn();
+          });
+          // ESC handler: close topmost modal only
+          document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || self._stack.length === 0) return;
+            var topId = self._stack[self._stack.length - 1];
+            if (isOpenFn && isOpenFn()) {
+              closeFn();
+              // Remove from stack after close
+              var idx = self._stack.lastIndexOf(topId);
+              if (idx >= 0) self._stack.splice(idx, 1);
+            } else {
+              // Clean up stale entries
+              self._stack.pop();
+            }
+          });
+          // Also track manual closes (X button, backdrop click) to keep stack in sync
+          document.addEventListener('close-' + id, function () {
+            var idx = self._stack.lastIndexOf(id);
+            if (idx >= 0) self._stack.splice(idx, 1);
+          });
+        }
+      };
+    </script>
+
+    <script>
+      function bindInfoTrigger() {
+        var trigger = document.getElementById('info-trigger');
+        if (!trigger || trigger.hasAttribute('data-trigger-initialized')) return;
+        trigger.setAttribute('data-trigger-initialized', '');
+        trigger.addEventListener('click', function () {
+          document.dispatchEvent(new CustomEvent('open-info-modal'));
+        });
+      }
+      bindInfoTrigger();
+      document.addEventListener('astro:page-load', bindInfoTrigger);
+    </script>
+  </body>
+</html>

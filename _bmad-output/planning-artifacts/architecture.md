@@ -60,8 +60,8 @@ Frontend Web (Static Site Generation / Astro) based on project requirements anal
 
 ### Starter Options Considered
 
-1. **Astro + Keystatic Starter (`npm create @keystatic@latest`)**: This official starter template directly integrates Keystatic into an Astro project, pre-configuring the `keystatic.config.ts`, Tailwind CSS, and necessary integrations (React and Markdoc).
-2. **Blank Astro Starter (`npm create astro@latest`)**: A completely empty Astro project where we would manually install `@keystatic/astro`, configure Markdoc, and set up Tailwind.
+1. **Astro + Keystatic Starter (`pnpm create @keystatic@latest`)**: This official starter template directly integrates Keystatic into an Astro project, pre-configuring the `keystatic.config.ts`, Tailwind CSS, and necessary integrations (React and Markdoc).
+2. **Blank Astro Starter (`pnpm create astro@latest`)**: A completely empty Astro project where we would manually install `@keystatic/astro`, configure Markdoc, and set up Tailwind.
 
 ### Selected Starter: Keystatic Official Astro Starter
 
@@ -71,7 +71,7 @@ Given that the architecture strictly relies on Astro and Keystatic to achieve th
 **Initialization Command:**
 
 ```bash
-npm create @keystatic@latest ./
+pnpm create @keystatic@latest ./
 # Durante los prompts interactivos, se selecciona "Astro" y "Tailwind"
 ```
 
@@ -119,7 +119,7 @@ Fast hot module replacement (HMR), pre-configured Markdoc rendering for Markdown
 - **Affects:** Obtención de datos en las páginas y estabilidad del pipeline de despliegue.
 - **Resilience Enhancement (Pre-mortem):** Se impone el uso de Regex estricto en los esquemas Zod para garantizar que todos los campos multimedia apunten *únicamente* a URLs de `cloudinary.com` o `framerate.tv`, bloqueando subidas locales que puedan inflar el repositorio.
 - **Resilience Enhancement (Devil's Advocate):** Abstracción estricta de identificadores multimedia. Keystatic NO guardará URLs absolutas, sino únicamente el `public_id` de Cloudinary o el `id` de framerate.tv. La construcción de la URL final se hará dentro del código del componente, evitando el "Vendor Lock-in" de contenido.
-- **Resilience Enhancement (Expert Panel):** Para evitar que el usuario del CMS quede "ciego" por guardar solo IDs, es obligatorio desarrollar un **"Custom Keystatic Component"** (en React) que re-construya la URL de previsualización *solo* dentro del panel de administración, permitiendo al cliente validar visualmente la imagen antes de publicar.
+- **Resilience Enhancement (Expert Panel):** Para evitar que el usuario del CMS quede "ciego" por guardar solo IDs, se implementará un **"Custom Keystatic Field Component"** (en React, exclusivo del admin) que integra el **Cloudinary Upload Widget**. Ivan arrastra el GIF o imagen al campo del CMS → el widget sube el archivo directamente al browser → Cloudinary lo recibe y devuelve el `public_id` → el campo guarda solo ese ID en el JSON. El Git repo nunca toca el archivo binario. Este componente también muestra la preview visual del asset ya subido reconstruyendo la URL de Cloudinary en el panel de administración.
 
 ### Authentication & Security
 

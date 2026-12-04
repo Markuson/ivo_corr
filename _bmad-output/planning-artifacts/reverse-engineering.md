@@ -13,7 +13,7 @@ This document captures the output of the "Reverse Engineering" advanced elicitat
 *   **Actionable Items:**
     *   Set up a free Vercel or Netlify account.
     *   Connect the account to the GitHub repository holding the Astro code.
-    *   Configure the build command (`npm run build`) and output directory (`dist`).
+    *   Configure the build command (`pnpm run build`) and output directory (`dist`).
     *   Set up custom domain DNS records.
 
 ### Phase 2: The CMS & Media Layer (The Hard Part)
@@ -28,7 +28,7 @@ This document captures the output of the "Reverse Engineering" advanced elicitat
 ### Phase 1: The Frontend Foundation (Astro)
 *   To achieve the instantaneous load times and masonry grid, we need a flexible, static-first framework.
 *   **Actionable Items:**
-    *   `npm create astro@latest ./` (empty template).
+    *   `pnpm create astro@latest ./` (empty template).
     *   Set up TailwindCSS for rapid styling (if you prefer, or vanilla CSS).
     *   Create the `src/content/projects` collection configuration in Astro to match the Keystatic schema.
     *   Build the `ProjectCard` component (handling the framerate.tv iframe aspect ratio and lazy-loading Cloudinary GIFs).

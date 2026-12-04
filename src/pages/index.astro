@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroScrollMorph from "../components/HeroScrollMorph.astro";
+import CustomLoader from "../components/CustomLoader.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
+import { getCollection } from "astro:content";
+
+const projects = await getCollection("projects");
+const heroProject = projects.sort((a, b) => a.data.order - b.data.order)[0];
+const heroVideoId = heroProject?.data.framerateId;
+
+import globalSettings from "../content/global-settings/index.json";
+
+const pageDescription =
+  "Motion design portfolio of Ivan Correyero — freelance Motion Designer and Video Editor based in Barcelona. Available for commercial and branded content work.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: globalSettings.name,
+  url: "https://ivocorr.com",
+  jobTitle: "Motion Designer & Video Editor",
+  description: globalSettings.infoModalHeadline,
+  email: `mailto:${globalSettings.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Barcelona",
+    addressCountry: "ES",
+  },
+};
+---
+
+<BaseLayout
+  title="ivocorr — Motion Portfolio"
+  description={pageDescription}
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+    slot="head"
+  />
+  <main>
+    <HeroScrollMorph>
+      <div slot="media" class="w-full h-full">
+        <CustomLoader>
+          {
+            heroVideoId ? (
+              <iframe
+                data-src={`https://framerate.tv/embed/${heroVideoId}?autoplay=1`}
+                allow="autoplay; fullscreen; picture-in-picture"
+                title="Hero video"
+              />
+            ) : (
+              <div class="hero-fallback" aria-hidden="true" />
+            )
+          }
+        </CustomLoader>
+      </div>
+      <div slot="text" class="w-full max-w-70 md:max-w-6xl mx-auto">
+        <h1
+          class="font-display font-light text-[clamp(1.5rem,4vw,3.5rem)] leading-[1.15] tracking-[-0.01em] text-text text-center"
+        >
+          <Fragment
+            set:html={globalSettings.headline
+              .split("\n")
+              .map((line) => {
+                const parts = line
+                  .split(/(\*\*[^*]+\*\*)/g)
+                  .map((part) =>
+                    part.startsWith("**") && part.endsWith("**")
+                      ? `<span class="text-accent">${part.slice(2, -2)}</span>`
+                      : part,
+                  );
+                return parts.join("");
+              })
+              .join("<br/>")}
+          />
+        </h1>
+      </div>
+    </HeroScrollMorph>
+  </main>
+  <ProjectGrid />
+</BaseLayout>

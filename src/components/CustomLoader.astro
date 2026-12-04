@@ -1,0 +1,102 @@
+---
+export interface Props {
+  minimumDisplayMs?: number;
+}
+
+const { minimumDisplayMs = 500 } = Astro.props;
+---
+
+<div
+  class="custom-loader relative w-full h-full"
+  data-min-ms={minimumDisplayMs}
+>
+  <div
+    class="custom-loader__animation absolute inset-0 flex items-center justify-center z-2 bg-bg transition-[opacity,visibility] duration-[600ms] ease-in-out"
+    aria-hidden="true"
+  >
+    <div class="custom-loader__player w-180 h-125 motion-reduce:hidden"></div>
+  </div>
+  <div
+    class="custom-loader__content relative z-1 w-full h-full [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:object-cover [&_video]:w-full [&_video]:h-full [&_video]:object-cover"
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  import lottie from "lottie-web";
+
+  function initCustomLoader(root: Element) {
+    const MIN_DISPLAY_MS = Number(root.getAttribute("data-min-ms")) || 500;
+    const loader = root.querySelector(".custom-loader__animation");
+    const content = root.querySelector(".custom-loader__content");
+    const player = root.querySelector(".custom-loader__player");
+    if (!loader || !content || !player) return;
+
+    const anim = lottie.loadAnimation({
+      container: player as HTMLElement,
+      path: "/lottie/custom-loader.json",
+      renderer: "svg",
+      loop: true,
+      autoplay: true,
+    });
+
+    const startTime = Date.now();
+    let contentReady = false;
+
+    function hideLoader() {
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, MIN_DISPLAY_MS - elapsed);
+
+      setTimeout(() => {
+        anim.destroy();
+        loader.classList.add("opacity-0", "invisible");
+      }, remaining);
+    }
+
+    function onReady() {
+      if (contentReady) return;
+      contentReady = true;
+      hideLoader();
+    }
+
+    const iframe = content.querySelector("iframe");
+    if (iframe) {
+      if (iframe.dataset.src) {
+        iframe.addEventListener("load", onReady, { once: true });
+        iframe.src = iframe.dataset.src;
+      } else if (iframe.contentDocument?.readyState === "complete") {
+        onReady();
+      } else {
+        iframe.addEventListener("load", onReady, { once: true });
+      }
+    }
+
+    const video = content.querySelector("video");
+    if (video) {
+      if (video.readyState >= 3) {
+        onReady();
+      } else {
+        video.addEventListener("loadeddata", onReady, { once: true });
+      }
+    }
+
+    if (!iframe && !video) {
+      if (document.readyState === "complete") {
+        onReady();
+      } else {
+        window.addEventListener("load", onReady, { once: true });
+      }
+    }
+  }
+
+  function initAllCustomLoaders() {
+    document.querySelectorAll(".custom-loader:not([data-initialized])").forEach(function (el) {
+      el.setAttribute("data-initialized", "");
+      initCustomLoader(el);
+    });
+  }
+
+  initAllCustomLoaders();
+  document.addEventListener("astro:page-load", initAllCustomLoaders);
+</script>

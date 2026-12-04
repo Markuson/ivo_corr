@@ -1,0 +1,53 @@
+---
+export interface MediaItem {
+  type: "image" | "gif";
+  publicId: string;
+}
+
+export interface Props {
+  mediaItem: MediaItem;
+  cloudName: string;
+  maxWidth?: number;
+}
+
+const { mediaItem, cloudName, maxWidth = 1200 } = Astro.props;
+const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
+const isGif = mediaItem.type === "gif";
+
+const src = `${baseUrl}/w_${maxWidth},f_auto,q_auto/${mediaItem.publicId}`;
+const blurSrc = `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${mediaItem.publicId}`;
+---
+
+<div class="media-gallery-item relative w-full overflow-hidden bg-text/5">
+  <img
+    src={blurSrc}
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 w-full h-full object-cover"
+    loading="lazy"
+  />
+  <img
+    src={src}
+    alt={isGif ? "Animated preview" : "Project image"}
+    loading="lazy"
+    decoding="async"
+    class="relative block w-full"
+    onerror="this.onerror=null;var p=this.parentElement;if(p){p.style.display='flex';p.style.alignItems='center';p.style.justifyContent='center';p.style.aspectRatio='16/9';p.querySelectorAll('img').forEach(function(i){i.style.display='none'})};var f=p&&p.querySelector('.mg-fallback');if(f){f.style.display='block';f.style.width='48px';f.style.height='48px'}"
+  />
+  <svg
+    class="mg-fallback text-text/20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    style="display:none"
+  >
+    <rect x="2" y="2" width="20" height="20" rx="3" />
+    <polyline points="7,5 5,7 7,9" />
+    <polyline points="17,15 19,17 17,19" />
+    <line x1="5" y1="7" x2="19" y2="17" stroke-width="1" stroke-dasharray="2 2" opacity="0.5" />
+  </svg>
+</div>

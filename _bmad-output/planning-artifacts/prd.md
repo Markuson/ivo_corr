@@ -9,150 +9,154 @@ classification:
   projectContext: greenfield
 ---
 
-# Product Requirements Document - ivocorr
+# Documento de Requisitos del Producto - ivocorr
 
-**Author:** Marc
-**Date:** 2026-02-23T21:54:46+01:00
+**Autor:** Marc
+**Fecha:** 2026-02-23T21:54:46+01:00
 
-## Executive Summary
+## Resumen Ejecutivo
 
-ivocorr is a bespoke, zero-cost portfolio platform designed specifically for high-caliber freelance motion animators. It solves the tension between needing a fast, agency-quality visual presentation and the ongoing financial burden of subscription website builders. By decoupling the content management from traditional database hosting, it provides a distraction-free, visually tailored environment for artists to display their work, while optimizing the viewing experience for potential clients looking to evaluate their creative capabilities and hire their services.
+ivocorr es una plataforma de portafolio personalizada y sin costo, diseñada y construida específicamente para Ivan, un animador de motion graphics freelance. Resuelve la tensión entre su necesidad de una presentación visual rápida con calidad de agencia y la carga financiera continua de los creadores de sitios web por suscripción. Al desacoplar la gestión de contenido del alojamiento tradicional en bases de datos, proporciona un entorno visualmente adaptado y libre de distracciones para que Ivan muestre su trabajo, optimizando al mismo tiempo la experiencia de visualización para clientes potenciales que buscan evaluar sus capacidades creativas y contratar sus servicios.
 
-### What Makes This Special
+### Qué Hace Especial a Este Producto
 
-The platform delivers complete ownership and personalized aesthetic control without the recurring costs of platforms like Webflow or Adobe Portfolio.
+La plataforma ofrece propiedad total y control estético personalizado sin los costos recurrentes de plataformas como Webflow o Adobe Portfolio.
 
-The core architectural insight is that high-performance motion portfolios do not require expensive server infrastructure. By combining static site generation (Astro) with external video encoding (framerate.tv) and a Git-backed headless CMS (Keystatic), the platform achieves instantaneous load times and secure content persistence at zero monthly cost. Furthermore, the UI is hyper-optimized for the Potential Client persona: static thumbnails load instantly, and heavy GIFs (via Cloudinary) only load on hover, presenting a seamless and immersive showcase of the animator's creativity without distraction.
+La principal idea arquitectónica es que los portafolios de motion de alto rendimiento no requieren infraestructura de servidor costosa. Al combinar la generación de sitios estáticos (Astro) con codificación de video externa (framerate.tv) y un CMS headless respaldado por Git (Keystatic), la plataforma logra tiempos de carga instantáneos y persistencia segura del contenido con un costo mensual de cero. Además, la interfaz de usuario está hiper-optimizada para el perfil del Cliente Potencial: las miniaturas estáticas se cargan al instante, y los GIFs pesados (a través de Cloudinary) solo se cargan al pasar el cursor, presentando una exhibición fluida e inmersiva de la creatividad de Ivan sin distracciones.
 
-## Project Classification
+## Clasificación del Proyecto
 
-- **Project Type:** Web Application (Static Portfolio + Headless CMS)
-- **Domain:** General (Creative Portfolio)
-- **Complexity:** Low (Standard requirements, high media performance constraints)
-- **Project Context:** Greenfield
+- **Tipo de Proyecto:** Aplicación Web (Portafolio Estático + CMS Headless)
+- **Dominio:** General (Portafolio Creativo)
+- **Complejidad:** Baja (Requisitos estándar, altas restricciones de rendimiento multimedia)
+- **Contexto del Proyecto:** Greenfield
 
-## Success Criteria
+## Criterios de Éxito
 
-### User Success (The Potential Client / Visitor)
-- **Zero-Latency Playback:** The visitor experiences immediate, frictionless playback of motion work.
-- **Creative Immersion:** The visitor is immediately immersed in the artist's creative capabilities and visual style without distraction, encouraging them to reach out for freelance assignments.
+### Éxito del Usuario (El Cliente Potencial / Visitante)
+- **Reproducción sin Latencia:** El visitante experimenta una reproducción inmediata y sin fricción del trabajo de motion.
+- **Inmersión Creativa:** El visitante se sumerge de inmediato en las capacidades creativas y el estilo visual del artista sin distracciones, motivándolo a contactar para encargos freelance.
 
-### Business Success (The Motion Animator / Client)
-- **Cost Elimination:** The client achieves a $0 monthly hosting run-rate by eliminating subscription website builders.
-- **Bespoke Differentiation:** The client possesses a completely personalized portfolio design that stands out from template-driven platforms, elevating their professional brand.
-- **Frictionless Management:** The client can update their portfolio quickly and safely, without dealing with code or complex Markdown formatting.
+### Éxito del Negocio (Ivan / El Cliente)
+- **Eliminación de Costos:** Ivan logra un costo operativo mensual de $0 al eliminar los creadores de sitios web por suscripción.
+- **Diferenciación Personalizada:** Ivan posee un diseño de portafolio completamente personalizado que se destaca de las plataformas basadas en plantillas, elevando su marca profesional.
+- **Gestión sin Fricción:** Ivan puede actualizar su portafolio de forma rápida y segura, sin lidiar con código ni formato complejo de Markdown.
 
-### Technical Success
-- **High-Performance Delivery:** The website is statically generated, ensuring near-instantaneous load times and maximum scalability.
-- **Figma-Perfect Implementation:** The frontend code perfectly reflects the personalized Figma designs provided by the UX/UI phase.
+### Éxito Técnico
+- **Entrega de Alto Rendimiento:** El sitio web se genera de forma estática, garantizando tiempos de carga casi instantáneos y máxima escalabilidad.
+- **Implementación Fiel a Figma:** El código del frontend refleja perfectamente los diseños personalizados de Figma proporcionados durante la fase de UX/UI.
 
-### Measurable Outcomes
-- Page load speed consistently scores 90+ on Google Lighthouse.
-- The client successfully publishes their first piece of content independently via the Keystatic admin panel without requiring technical support from the developer.
+### Resultados Medibles
+- La velocidad de carga de página obtiene consistentemente una puntuación de 90+ en Google Lighthouse.
+- Ivan publica con éxito su primer contenido de forma independiente a través del panel de administración de Keystatic sin requerir soporte técnico del desarrollador.
 
-## Project Scoping & Phased Development
+## Alcance del Proyecto y Desarrollo por Fases
 
-### MVP Strategy & Philosophy
-**MVP Approach:** An "Experience MVP." The priority is delivering a flawless, premium visual experience for the Potential Client visitor and a frictionless, zero-code editing experience for the Animator, rather than building complex backend features.
-**Resource Requirements:** 1 Frontend/CMS Developer (Marc) and 1 UX/UI Designer (providing Figma files).
+### Estrategia y Filosofía del MVP
+**Enfoque del MVP:** Un "MVP de Experiencia". La prioridad es ofrecer una experiencia visual impecable y premium para el visitante Cliente Potencial, y una experiencia de edición fluida y sin código para Ivan, en lugar de construir funciones complejas de backend.
+**Requisitos de Recursos:** 1 Desarrollador Frontend/CMS (Marc) y 1 Diseñador UX/UI (proporcionando archivos Figma).
 
-### Phase 1: MVP Feature Set
-**Core User Journeys Supported:**
-- Journey 1: The Freelance Motion Animator (Adding a project via Keystatic)
-- Journey 2: The Potential Client (Viewing the portfolio and hovering for motion previews)
-- Journey 3: The Animator Edge Case (Being blocked from uploading files >15MB)
+### Fase 1: Conjunto de Funcionalidades del MVP
+**Recorridos de Usuario Soportados:**
+- Recorrido 1: Ivan (Añadiendo un proyecto mediante Keystatic)
+- Recorrido 2: El Cliente Potencial (Visualizando el portafolio y pasando el cursor para previsualizaciones de motion)
+- Recorrido 3: Caso Límite de Ivan (Ser bloqueado al intentar subir archivos >15MB)
 
-**Must-Have Capabilities:**
-- Statically generated Astro frontend matching Figma designs.
-- Keystatic headless CMS integration with GitHub OAuth.
-- "Project" data schema with mandatory title/description fields.
-- Native framerate.tv iframe embedding.
-- Git-based storage for optimized thumbnail GIFs.
+**Capacidades Imprescindibles:**
+- Frontend generado estáticamente con Astro, fiel a los diseños de Figma.
+- Integración del CMS headless Keystatic con OAuth de GitHub.
+- Esquema de datos "Proyecto" con campos obligatorios de título/descripción.
+- Incrustación nativa de iframe de framerate.tv.
+- Almacenamiento basado en Git para GIFs de miniaturas optimizadas.
 
-### Phase 2: Growth Features
-- **External Media Pipeline (Cloudinary):** Migration of heavy GIF/image assets from the Git repository to Cloudinary to solve Git storage limits if the media library grows too large.
+### Fase 2: Funcionalidades de Crecimiento
+- **Pipeline de Medios Externos (Cloudinary):** Migración de activos pesados de GIF/imagen del repositorio Git a Cloudinary para resolver los límites de almacenamiento de Git si la biblioteca de medios crece demasiado.
 
-### Phase 3: Vision / Expansion
-- **Content Expansion (Blog):** Adding a Blog or Long-form Case Study format utilizing Keystatic's rich text document fields without requiring a massive rebuild.
+### Fase 3: Visión / Expansión
+- **Expansión de Contenido (Blog):** Añadir un formato de Blog o Caso de Estudio detallado utilizando los campos de documentos de texto enriquecido de Keystatic sin requerir una reconstrucción masiva.
 
-### Risk Mitigation Strategy
-**Technical Risks:** Git repository bloat from heavy GIFs. *Mitigation:* Enforce strict file size limits (e.g., 15MB) in the CMS for Phase 1, and plan a Cloudinary migration for Phase 2.
-**Market Risks:** Site fails to impress design-conscious agency clients. *Mitigation:* Frontend will be a pixel-perfect implementation of the provided Figma designs, prioritizing instant load times and smooth hover-play interactions over complex JS frameworks.
-**Resource Risks:** Developer operates as a solo team. *Mitigation:* Utilize Astro and Keystatic to eliminate backend infrastructure maintenance, ensuring developer focuses solely on frontend UI rather than database management.
+### Estrategia de Mitigación de Riesgos
+**Riesgos Técnicos:** Sobrecarga del repositorio Git por GIFs pesados. *Mitigación:* Aplicar límites estrictos de tamaño de archivo (ej., 15MB) en el CMS para la Fase 1, y planificar una migración a Cloudinary para la Fase 2.
+**Riesgos de Mercado:** El sitio no logra impresionar a los clientes de agencia conscientes del diseño. *Mitigación:* El frontend será una implementación píxel-perfecto de los diseños de Figma proporcionados, priorizando tiempos de carga instantáneos e interacciones fluidas de hover-play sobre frameworks JS complejos.
+**Riesgos de Recursos:** El desarrollador opera como equipo individual. *Mitigación:* Utilizar Astro y Keystatic para eliminar el mantenimiento de infraestructura de backend, asegurando que el desarrollador se enfoque únicamente en la UI del frontend en lugar de la gestión de bases de datos.
 
-## User Journeys
+## Recorridos de Usuario
 
-### Journey 1: The Freelance Motion Animator (The Client / Editor) - The Happy Path
-**Situation:** The Animator just finished a highly creative C4D render for a major brand. They want it on their portfolio *now* to showcase their artistic capability before pitching a new client tomorrow.
-**Action:** They go to the CMS admin panel (`/keystatic`) and log in via GitHub OAuth. They click "New Project". 
-**Climax:** The CMS interface is perfectly tailored to them. They paste their framerate.tv main video link, drag and drop 3 looping GIFs for the gallery, write a short, punchy description about the creative concept, and click "Save".
-**Resolution:** Within 2 minutes, the static site generator rebuilds the site. They refresh their live portfolio and the new project is beautifully integrated into their custom layout defined by the Figma designs. They feel empowered and fully in control of their brand without touching any code.
+### Recorrido 1: Ivan (El Cliente / Editor) - El Camino Feliz
+**Situación:** Ivan acaba de terminar un render C4D altamente creativo para una marca importante. Quiere incluirlo en su portafolio *ahora* para mostrar su capacidad artística antes de presentar una propuesta a un nuevo cliente mañana.
+**Acción:** Accede al panel de administración del CMS (`/keystatic`) e inicia sesión mediante OAuth de GitHub. Hace clic en "Nuevo Proyecto".
+**Clímax:** La interfaz del CMS está perfectamente adaptada a sus necesidades. Pega el enlace del video principal de framerate.tv, arrastra y suelta 3 GIFs en bucle para la galería, escribe una descripción breve y contundente sobre el concepto creativo, y hace clic en "Guardar".
+**Resolución:** En 2 minutos, el generador de sitios estáticos reconstruye el sitio. Actualiza su portafolio en vivo y el nuevo proyecto se integra perfectamente en su diseño personalizado definido por los diseños de Figma. Se siente empoderado y en total control de su marca sin tocar nada de código.
 
-### Journey 2: The Potential Client (The Priority Visitor)
-**Situation:** A creative director at an agency needs a freelance motion designer with a specific, high-end aesthetic for an upcoming campaign. They receive a link to the Animator's portfolio.
-**Action:** They open the site on their laptop. 
-**Climax:** The page loads instantaneously. They see a stunning, bespoke visual layout that perfectly matches the provided Figma designs. As they interact with the project layout, the high-quality GIFs or videos play seamlessly, showcasing the motion dynamics.
-**Resolution:** Completely immersed in the creativity and quality of the work, and impressed by the premium feel of the site, they easily locate the contact information and send an email inquiring about availability for their new assignment.
+### Recorrido 2: El Cliente Potencial (El Visitante Prioritario)
+**Situación:** Un director creativo de una agencia necesita un diseñador de motion freelance con una estética específica de alto nivel para una próxima campaña. Recibe un enlace al portafolio de Ivan.
+**Acción:** Abre el sitio en su portátil.
+**Clímax:** La página se carga instantáneamente. Ve un diseño visual impresionante y personalizado que coincide perfectamente con los diseños de Figma proporcionados. Al interactuar con la disposición de los proyectos, los GIFs o videos de alta calidad se reproducen de forma fluida, mostrando la dinámica del motion.
+**Resolución:** Completamente inmerso en la creatividad y calidad del trabajo, e impresionado por la sensación premium del sitio, localiza fácilmente la información de contacto y envía un correo electrónico consultando disponibilidad para su nuevo encargo.
 
-### Journey 3: The Animator (Editor) - The Edge Case (File Size Error)
-**Situation:** The Animator is rushing to update their portfolio and accidentally tries to upload a massive 150MB `.mp4` file directly into the GIF gallery field via Keystatic.
-**Action:** They drag the massive file into the image uploading field.
-**Climax:** Before they can even hit "Save", the Keystatic UI immediately rejects the file with a clear, friendly error message: *"File too large. Please upload optimized GIFs under 15MB. For large videos, use framerate.tv."*
-**Resolution:** The Animator is prevented from breaking their Git repository or blowing up their LFS quota. They convert the file, upload the correct format, and proceed successfully.
+### Recorrido 3: Ivan (Editor) - El Caso Límite (Error de Tamaño de Archivo)
+**Situación:** Ivan está apurado por actualizar su portafolio y accidentalmente intenta subir un archivo `.mp4` masivo de 150MB directamente al campo de galería de GIFs a través de Keystatic.
+**Acción:** Arrastra el archivo enorme al campo de carga de imágenes.
+**Clímax:** Antes de que pueda siquiera pulsar "Guardar", la interfaz de Keystatic rechaza inmediatamente el archivo con un mensaje de error claro y amigable: *"Archivo demasiado grande. Por favor, sube GIFs optimizados de menos de 15MB. Para videos grandes, usa framerate.tv."*
+**Resolución:** Se evita que Ivan rompa su repositorio Git o exceda su cuota de LFS. Convierte el archivo, sube el formato correcto y continúa con éxito.
 
-### Journey 4: The Developer / Admin
-**Situation:** The client’s portfolio has been running smoothly for a year, but a major security patch is released for Astro.
-**Action:** The developer pulls the latest repository directly from GitHub.
-**Climax:** Because the content (Markdown/Markdoc files) is completely decoupled from the Astro framework logic, the developer can update NPM packages and test the core architecture locally without disrupting the client's content or needing to download a messy database dump.
-**Resolution:** The developer pushes the framework update. The site rebuilds, staying secure and fast, all without the client ever knowing maintenance occurred.
+### Recorrido 4: El Desarrollador / Administrador
+**Situación:** El portafolio de Ivan ha estado funcionando sin problemas durante un año, pero se publica un parche de seguridad importante para Astro.
+**Acción:** El desarrollador obtiene la última versión del repositorio directamente desde GitHub.
+**Clímax:** Debido a que el contenido (archivos Markdown/Markdoc) está completamente desacoplado de la lógica del framework Astro, el desarrollador puede actualizar los paquetes NPM y probar la arquitectura principal localmente sin interrumpir el contenido de Ivan ni necesitar descargar un volcado de base de datos desordenado.
+**Resolución:** El desarrollador publica la actualización del framework. El sitio se reconstruye, manteniéndose seguro y rápido, todo sin que Ivan sepa que se realizó mantenimiento.
 
-## Web Application Specific Requirements
+## Requisitos Específicos de la Aplicación Web
 
-### Technical Architecture Considerations
-- **Architecture Type:** Multi-Page Application (MPA) utilizing Astro's native routing and View Transitions for smooth, SPA-like page navigations.
-- **Browser Matrix:** Target modern browsers only (last 2 versions of Chrome, Safari, Firefox, Edge) to fully leverage modern CSS, WebP images, and efficient HTML5 video playback without heavy polyfills.
-- **Performance Targets:** 100% static delivery. No server-side rendering (SSR) required. Deliver via edge CDN for rapid Time to First Byte (TTFB).
+### Consideraciones de Arquitectura Técnica
+- **Tipo de Arquitectura:** Aplicación Multi-Página (MPA) utilizando el enrutamiento nativo de Astro y Transiciones de Vista para navegaciones fluidas similares a SPA.
+- **Matriz de Navegadores:** Solo navegadores modernos (últimas 2 versiones de Chrome, Safari, Firefox, Edge) para aprovechar plenamente el CSS moderno, imágenes WebP y reproducción eficiente de video HTML5 sin polyfills pesados.
+- **Objetivos de Rendimiento:** Entrega 100% estática. Sin renderizado del lado del servidor (SSR). Entrega mediante CDN edge para un Tiempo hasta el Primer Byte (TTFB) rápido.
 
-### Implementation Considerations
-- **SEO Strategy:** Strong baseline SEO implementation. Focus on semantic HTML, standard meta tags (Open Graph for sharing links), and automatic XML sitemap generation.
-- **Accessibility (a11y):** Standard semantic web practices are sufficient (proper heading hierarchy, mandatory `alt` tags for all images in the CMS). Strict WCAG AAA compliance is not required, keeping the focus on pure visual delivery.
-- **Responsive Design:** The bespoke layout must smoothly adapt from mobile to extra-large desktop displays, ensuring media aspect ratios (especially 16:9 videos) are preserved perfectly across all breakpoints, matching the Figma designs.
+### Consideraciones de Implementación
+- **Estrategia SEO:** Implementación SEO de línea base sólida. Enfoque en HTML semántico, metaetiquetas estándar (Open Graph para compartir enlaces) y generación automática de sitemap XML.
+- **Accesibilidad (a11y):** Las prácticas web semánticas estándar son suficientes (jerarquía adecuada de encabezados, etiquetas `alt` obligatorias para todas las imágenes en el CMS). No se requiere cumplimiento estricto WCAG AAA, manteniendo el enfoque en la entrega visual pura.
+- **Diseño Responsivo:** El diseño personalizado debe adaptarse fluidamente desde dispositivos móviles hasta pantallas de escritorio extra grandes, asegurando que las relaciones de aspecto de los medios (especialmente videos 16:9) se preserven perfectamente en todos los puntos de quiebre, coincidiendo con los diseños de Figma.
 
-## Functional Requirements
+## Requisitos Funcionales
 
-### 1. Content Management (The Editor)
-- **FR1.1:** The Editor can log into the CMS via a third-party Identity Provider (GitHub OAuth).
-- **FR1.2:** The Editor can edit their global contact details and the "About Me" section text via the CMS.
-- **FR1.3:** The Editor can create, edit, and delete standard "Project" entries.
-- **FR1.4:** The Editor can input text content for a Project (Title, Description).
-- **FR1.5:** The Editor can upload static image files (WebP/JPG/PNG) to serve as project thumbnails.
-- **FR1.6:** The Editor can input a third-party video URL (framerate.tv) to act as the primary project media.
-- **FR1.7:** The Editor can upload animated GIF files to serve as hover-preview or gallery media.
-- **FR1.8:** The CMS must reject uploaded files that exceed a predefined file size limit (e.g., 15MB) with a clear error message.
+### 1. Gestión de Contenido (Ivan / El Editor)
+- **RF1.1:** Ivan puede iniciar sesión en el CMS a través de un Proveedor de Identidad de terceros (OAuth de GitHub).
+- **RF1.2:** Ivan puede editar sus datos de contacto globales y el texto de la sección "Sobre Mí" a través del CMS.
+- **RF1.3:** Ivan puede crear, editar y eliminar entradas estándar de "Proyecto".
+- **RF1.4:** Ivan puede introducir contenido de texto para un Proyecto (Título, Descripción).
+- **RF1.5:** Ivan puede subir archivos de imagen estática (WebP/JPG/PNG) para usar como miniaturas de proyecto.
+- **RF1.6:** Ivan puede introducir una URL de video de terceros (framerate.tv) para usar como medio principal del proyecto.
+- **RF1.7:** Ivan puede introducir una URL de video secundario opcional (framerate.tv) para mostrar en la galería de detalles del proyecto.
+- **RF1.7:** Ivan puede subir archivos GIF animados para usar como previsualización al pasar el cursor o como medio de galería.
+- **RF1.8:** El CMS debe rechazar archivos subidos que excedan un límite de tamaño predefinido (ej., 15MB) con un mensaje de error claro.
 
-### 2. Portfolio Presentation (The Visitor)
-- **FR2.1:** The Visitor can view a gallery/layout of available Projects on the homepage.
-- **FR2.2:** The Visitor can view the title, description, and the visual result of the work for each Project.
-- **FR2.3:** The Visitor can trigger motion playback (GIF or Video) by interacting with (e.g., hovering over) a project's static thumbnail.
-- **FR2.4:** The Visitor can click into a Project to view its dedicated detail page.
-- **FR2.5:** The Visitor can view the primary third-party video (framerate.tv) embedded on the Project detail page.
-- **FR2.6:** The Visitor can read the Editor's "About Me" bio and access contact information to initiate a hiring conversation.
+### 2. Presentación del Portafolio (El Visitante)
+- **RF2.1:** El Visitante puede ver una galería/disposición de los Proyectos disponibles en la página de inicio.
+- **RF2.2:** El Visitante puede ver el título, la descripción y el resultado visual del trabajo de cada Proyecto.
+- **RF2.3:** El Visitante puede activar la reproducción de motion (GIF o Video) al interactuar con (ej., pasar el cursor sobre) la miniatura estática de un proyecto.
+- **RF2.4:** El Visitante puede hacer clic en un Proyecto para ver su página de detalle dedicada.
+- **RF2.5:** El Visitante puede ver el video principal de terceros (framerate.tv) incrustado en la página de detalle del Proyecto.
+- **RF2.6:** El Visitante puede ver el video secundario opcional incrustado en la página de detalle del Proyecto, mezclado entre las imágenes y GIFs de la galería.
+- **RF2.6:** El Visitante puede leer la biografía "Sobre Mí" de Ivan y acceder a su información de contacto para iniciar una conversación de contratación.
+- **RF2.7:** El Visitante puede usar un enlace en el Navbar global para abrir un modal de "Info" superpuesto. Este modal y el de contacto deben seguir estrictamente el diseño referenciado en `_docs/figma screenshots/info modal & contact form modal.png`.
+- **RF2.8:** Desde el modal de "Info", el Visitante puede acceder a un modal secundario de "Contacto" para iniciar conversaciones de contratación.
 
-### 3. System Operations (The Admin)
-- **FR3.1:** The Admin can trigger a static site rebuild when content is published or updated in the CMS.
-- **FR3.2:** The Admin can update framework dependencies locally without altering production user-generated content.
+### 3. Operaciones del Sistema (El Administrador)
+- **RF3.1:** El Administrador puede activar una reconstrucción del sitio estático cuando se publique o actualice contenido en el CMS.
+- **RF3.2:** El Administrador puede actualizar las dependencias del framework localmente sin alterar el contenido generado por el usuario en producción.
 
-## Non-Functional Requirements
+## Requisitos No Funcionales
 
-### Performance
-- **Visual Load Speed:** The First Contentful Paint (FCP) of the homepage grid must occur within 1.5 seconds on a standard 4G mobile connection.
-- **Media Delivery:** All static thumbnail images must be delivered in next-gen formats (WebP/AVIF) via an edge CDN.
-- **Motion Interaction:** Hover-triggered animations (GIF or MP4) must begin playback within 300ms of the user hover event to ensure a premium, tactile feel.
-- **Lighthouse Score:** The site must achieve a Google Lighthouse Performance score of 90+ out of the box.
+### Rendimiento
+- **Velocidad de Carga Visual:** El First Contentful Paint (FCP) de la cuadrícula de la página de inicio debe ocurrir en menos de 1.5 segundos en una conexión móvil 4G estándar.
+- **Entrega de Medios:** Todas las imágenes de miniaturas estáticas deben entregarse en formatos de última generación (WebP/AVIF) a través de una CDN edge.
+- **Interacción de Motion:** Las animaciones activadas al pasar el cursor (GIF o MP4) deben comenzar la reproducción en menos de 300ms del evento hover del usuario para garantizar una sensación premium y táctil.
+- **Puntuación Lighthouse:** El sitio debe alcanzar una puntuación de rendimiento de Google Lighthouse de 90+ directamente.
 
-### Reliability
-- **Uptime:** The statically compiled frontend hosted on Vercel/Netlify must maintain 99.9% uptime.
-- **Graceful Failure:** If a third-party resource (e.g., framerate.tv embed) fails to load, the UI must degrade gracefully without breaking the rest of the page layout.
+### Fiabilidad
+- **Tiempo de Actividad:** El frontend compilado estáticamente alojado en Vercel/Netlify debe mantener un 99.9% de tiempo de actividad.
+- **Degradación Controlada:** Si un recurso de terceros (ej., incrustación de framerate.tv) no se carga, la UI debe degradarse de forma controlada sin romper el resto del diseño de la página.
 
-### Maintainability
-- **Decoupled Content:** 100% of user data and content structure must be cleanly separated from the UI component logic, allowing the Astro frontend to be entirely rewritten in the future without data migration.
+### Mantenibilidad
+- **Contenido Desacoplado:** El 100% de los datos y la estructura de contenido del usuario deben estar claramente separados de la lógica de los componentes de UI, permitiendo que el frontend de Astro se reescriba completamente en el futuro sin migración de datos.

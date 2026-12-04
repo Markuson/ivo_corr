@@ -1,0 +1,48 @@
+---
+export interface Props {
+  class?: string;
+  id?: string;
+}
+
+const { class: className, id } = Astro.props;
+---
+
+<div
+  id={id}
+  class:list={["hero-scroll-hint fixed bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none motion-reduce:hidden", className]}
+  aria-hidden="true"
+>
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="hero-scroll-hint__icon text-text"
+  >
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+</div>
+
+<style>
+  @keyframes scroll-hint-pulse {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+
+  .hero-scroll-hint {
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .hero-scroll-hint.is-hidden {
+    opacity: 0;
+  }
+
+  .hero-scroll-hint__icon {
+    animation: scroll-hint-pulse 1.8s ease-in-out infinite;
+  }
+</style>

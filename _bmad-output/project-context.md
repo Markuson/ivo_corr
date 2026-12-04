@@ -49,6 +49,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Naming Conventions:** Las colecciones de Astro y Keystatic DEBEN nombrarse en plural (ej. `projects`, no `project`). Los componentes de Astro en `PascalCase.astro`.
 
 ### Development Workflow Rules
+- **Package Manager (CRITICAL):** Use `pnpm` exclusively for all package management tasks. Do not use `npm` or `yarn`.
 - **Keystatic Storage:** En desarrollo local, Keystatic DEBE operar en modo `storage: 'local'` para no consumir la cuota gratuita de la API de GitHub.
 - **Draft Branching:** En producción, Keystatic debe configurarse en modo "Branching" para que los borradores no lancen despliegues automáticos en Vercel por cada "Guardar".
 - **Asset Caching:** Se debe configurar `vercel.json` o las cabeceras de Astro para inyectar `Cache-Control: public, max-age=31536000, immutable` a los assets estáticos locales.

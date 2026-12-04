@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+export interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
+
+const hasThumbnail = !!project.data.thumbnailId;
+
+const thumbnailUrl = hasThumbnail
+  ? `${baseUrl}/w_600,f_auto,q_auto/${project.data.thumbnailId}`
+  : null;
+
+const gifUrl = project.data.hoverGifId
+  ? `${baseUrl}/f_auto/${project.data.hoverGifId}`
+  : null;
+
+const blurId = project.data.hoverGifId || project.data.thumbnailId;
+const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${blurId}` : null;
+---
+
+<div
+  class="group relative overflow-hidden bg-text/10 aspect-video"
+  transition:name={`project-thumb-${project.id}`}
+  transition:animate="morph"
+>
+  {
+    blurUrl && (
+      <img
+        src={blurUrl}
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        loading="lazy"
+      />
+    )
+  }
+
+  {
+    thumbnailUrl ? (
+      <img
+        src={thumbnailUrl}
+        alt={project.data.title}
+        loading="lazy"
+        decoding="async"
+        data-gif={gifUrl}
+        class="relative block w-full group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-300 group-hover:opacity-0 motion-reduce:group-hover:opacity-100"
+        onerror="this.onerror=null;var p=this.parentElement;if(p){p.style.display='flex';p.style.alignItems='center';p.style.justifyContent='center';p.style.aspectRatio='16 / 9';p.querySelectorAll('img').forEach(function(i){i.style.display='none'})};var f=this.parentElement&&this.parentElement.querySelector('.pf-fallback');if(f){f.style.display='block';f.style.width='48px';f.style.height='48px'}"
+      />
+    ) : (
+<div class="flex items-center justify-center w-full h-full text-text/20">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3" />
+          <polyline points="7,5 5,7 7,9" />
+          <polyline points="17,15 19,17 17,19" />
+          <line x1="5" y1="7" x2="19" y2="17" stroke-width="1" stroke-dasharray="2 2" opacity="0.5" />
+        </svg>
+      </div>
+    )
+  }
+
+  {
+    gifUrl && (
+      <img
+        src=""
+        alt=""
+        aria-hidden="true"
+        data-gif-src={gifUrl}
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-0 group-hover:opacity-100 motion-reduce:group-hover:opacity-0 transition-opacity duration-300"
+        loading="lazy"
+      />
+    )
+  }
+
+<svg
+    class="pf-fallback text-text/20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    style="display:none"
+  >
+    <rect x="2" y="2" width="20" height="20" rx="3" />
+    <polyline points="7,5 5,7 7,9" />
+    <polyline points="17,15 19,17 17,19" />
+    <line x1="5" y1="7" x2="19" y2="17" stroke-width="1" stroke-dasharray="2 2" opacity="0.5" />
+  </svg>
+</div>
+<div
+  class="mt-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1"
+>
+  <h3 class="text-text text-sm tracking-wide">{project.data.title}</h3>
+</div>
+
+<script>
+  let thumbnailsBound = false;
+
+  function initThumbnails() {
+    if (thumbnailsBound) return;
+    thumbnailsBound = true;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    document.querySelectorAll<HTMLElement>("[data-gif-src]").forEach((el) => {
+      if (reducedMotion) {
+        el.remove();
+        return;
+      }
+      const parent = el.closest(".group");
+      if (!parent) return;
+      parent.addEventListener("mouseenter", () => {
+        if (!el.getAttribute("src")) {
+          el.setAttribute("src", el.dataset.gifSrc!);
+        }
+      });
+    });
+  }
+
+  initThumbnails();
+  document.addEventListener('astro:page-load', function() {
+    thumbnailsBound = false;
+    initThumbnails();
+  });
+</script>

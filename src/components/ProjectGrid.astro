@@ -1,0 +1,25 @@
+---
+import ProjectThumbnail from "./ProjectThumbnail.astro";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+{
+  projects.length > 0 && (
+    <section aria-label="Projects" class="w-full max-w-7xl mx-auto md:pt-16 lg:pt-24 ">
+      <div
+        class="columns-1 md:columns-2"
+        style="column-gap: 1.5rem"
+      >
+        {projects.map((project) => (
+          <a href={`/${project.id}`} class="block break-inside-avoid mb-10 overflow-hidden group">
+            <ProjectThumbnail project={project} />
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
