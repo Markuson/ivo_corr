@@ -11,3 +11,16 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-about-modal-social-links.md`
   summary: The LinkedIn/Instagram/Behance social links in the About modal footer (and the mailto contact link) use `target="_blank"` with no `aria-label` indicating they open in a new tab.
   evidence: Pre-existing pattern in `InfoModal.astro`, unchanged by the conditional-visibility fix for empty social URLs; not introduced by this change.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
+  summary: Remove the `entryBranch` spread from `keystatic.config.ts`; it is not a Keystatic 0.5.50 GitHub storage option and `PUBLIC_KEYSTATIC_ENTRY_BRANCH` is undocumented.
+  evidence: `entryBranch` appears nowhere in `node_modules/@keystatic/core/dist`; same situation as the removed `allowedUsers`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
+  summary: Document `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` in `.env.example`.
+  evidence: Keystatic GitHub mode requires them and they exist in the local `.env`, but `.env.example` omits them.
+- source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
+  summary: Add a typecheck script (`astro check`) so invalid config keys like `allowedUsers` are caught.
+  evidence: `allowedUsers` was never in Keystatic's types yet nothing flagged it; `package.json` has no typecheck or lint script.
+- source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
+  summary: Warn at build time when `PUBLIC_WEB3FORMS_KEY` is empty or a placeholder.
+  evidence: `src/components/ContactModal.astro:4` falls back to `""`, so a misconfigured deploy renders a form that always fails.

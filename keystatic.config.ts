@@ -6,8 +6,9 @@ export default config({
     ? { kind: "local" }
     : {
         kind: "github",
+        // Keystatic has no user allowlist: anyone with write access to this
+        // repo who authorizes the GitHub App can edit. See docs/client-access-setup.md.
         repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "Markuson/ivo_corr",
-        allowedUsers: ["Markuson"],
         ...(import.meta.env.PUBLIC_KEYSTATIC_ENTRY_BRANCH
           ? { entryBranch: import.meta.env.PUBLIC_KEYSTATIC_ENTRY_BRANCH }
           : {}),
