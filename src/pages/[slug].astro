@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BackNavigation from "../components/BackNavigation.astro";
 import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
 import MediaGalleryItem from "../components/MediaGalleryItem.astro";
+import ScrollHint from "../components/ScrollHint.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export async function getStaticPaths() {
@@ -62,6 +63,8 @@ const jsonLd = {
     slot="head"
   />
   <main class="pb-16">
+    <ScrollHint id="project-scroll-hint" class="hidden md:block" />
+
     <!-- 1. Video principal — full width -->
     {
       project.data.framerateId && (
@@ -156,3 +159,76 @@ const jsonLd = {
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  let removeScrollListener: (() => void) | null = null;
+
+  function initProjectScrollHint() {
+    // Clean up any previously attached listener before (re)initializing —
+    // avoids double-binding when astro:page-load fires again.
+    if (removeScrollListener) {
+      removeScrollListener();
+      removeScrollListener = null;
+    }
+
+    // Query by id, never by the shared ".hero-scroll-hint" class: with Astro
+    // View Transitions keeping `document` alive across navigations, a query
+    // by class could pick up the home page's hint instance instead.
+    const hint = document.getElementById("project-scroll-hint");
+    if (!hint) return;
+
+    // Respect prefers-reduced-motion in JS rather than relying solely on
+    // the `motion-reduce:hidden` CSS utility: combined with `md:block` on
+    // this same element, which utility wins depends on Tailwind's generated
+    // cascade order, which is not guaranteed. Force-hide here so visibility
+    // does not depend on that order, then bail out without ever attaching
+    // the scroll listener.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hint.classList.add("is-hidden");
+      return;
+    }
+
+    let ticking = false;
+
+    function updateHint() {
+      const isScrollable =
+        document.documentElement.scrollHeight > window.innerHeight;
+      const atTop = window.scrollY === 0;
+
+      if (atTop && isScrollable) {
+        hint!.classList.remove("is-hidden");
+      } else {
+        hint!.classList.add("is-hidden");
+      }
+
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(updateHint);
+        ticking = true;
+      }
+    }
+
+    updateHint();
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+
+    removeScrollListener = () => {
+      document.removeEventListener("scroll", onScroll);
+    };
+  }
+
+  initProjectScrollHint();
+  document.addEventListener("astro:page-load", initProjectScrollHint);
+
+  // Unregister on navigation away so a stale listener from this page never
+  // survives to interfere with the home page's own scroll-hint instance.
+  document.addEventListener("astro:before-swap", () => {
+    if (removeScrollListener) {
+      removeScrollListener();
+      removeScrollListener = null;
+    }
+  });
+</script>
