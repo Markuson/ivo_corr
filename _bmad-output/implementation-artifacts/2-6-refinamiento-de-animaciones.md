@@ -1,6 +1,6 @@
 # Story 2.6: Animations and Transitions Refinement
 
-Status: review
+Status: done
 
 ## Story
 

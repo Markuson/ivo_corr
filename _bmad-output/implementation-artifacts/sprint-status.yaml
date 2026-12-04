@@ -1,5 +1,5 @@
 # generated: 2026-05-13
-# last_updated: 2026-05-21
+# last_updated: 2026-12-04
 # project: ivocorr
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,34 +35,34 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-05-13
-last_updated: 2026-05-21
+last_updated: 2026-12-04
 project: ivocorr
 project_key: NOKEY
 tracking_system: file-system
 story_location: _bmad-output/implementation-artifacts
 
 development_status:
-  epic-1: in-progress
-  1-1-inicializacion-de-la-arquitectura-base-y-autenticacion: review
-  1-2-configuracion-del-perfil-global-about-me: review
-  1-3-esquema-de-datos-para-proyectos-cms-colecciones-multimedios: review
-  1-4-previsualizador-multimedia-personalizado-admin-ui: review
+  epic-1: done
+  1-1-inicializacion-de-la-arquitectura-base-y-autenticacion: done
+  1-2-configuracion-del-perfil-global-about-me: done
+  1-3-esquema-de-datos-para-proyectos-cms-colecciones-multimedios: done
+  1-4-previsualizador-multimedia-personalizado-admin-ui: done
   epic-1-retrospective: optional
-  epic-2: in-progress
-  2-1-sistema-de-diseno-base-y-theme-switcher: review
-  2-2-componente-heroscrollmorph-y-lottie-loader: review
-  2-3-cuadricula-de-proyectos-masonry-grid: review
-  2-4-interactividad-de-miniaturas-y-accesibilidad-global: review
-  2-5-navbar-y-modales-interactivos: review
-  2-6-refinamiento-de-animaciones: review
+  epic-2: done
+  2-1-sistema-de-diseno-base-y-theme-switcher: done
+  2-2-componente-heroscrollmorph-y-lottie-loader: done
+  2-3-cuadricula-de-proyectos-masonry-grid: done
+  2-4-interactividad-de-miniaturas-y-accesibilidad-global: done
+  2-5-navbar-y-modales-interactivos: done
+  2-6-refinamiento-de-animaciones: done
   epic-2-retrospective: optional
-  epic-3: in-progress
-  3-1-enrutamiento-dinamico-y-view-transitions: review
-  3-2-renderizado-del-detalle-del-proyecto-y-reproductor: review
-  3-3-navegacion-global-de-retorno-back: review
+  epic-3: done
+  3-1-enrutamiento-dinamico-y-view-transitions: done
+  3-2-renderizado-del-detalle-del-proyecto-y-reproductor: done
+  3-3-navegacion-global-de-retorno-back: done
   epic-3-retrospective: optional
-  epic-4: in-progress
-  4-1-pipeline-de-despliegue-estatico-en-vercel: review
-  4-2-optimizacion-de-edge-cdn-y-cache-local: review
-  4-3-configuracion-de-entorno-de-desarrollo-desacoplado: review
+  epic-4: done
+  4-1-pipeline-de-despliegue-estatico-en-vercel: done
+  4-2-optimizacion-de-edge-cdn-y-cache-local: done
+  4-3-configuracion-de-entorno-de-desarrollo-desacoplado: done
   epic-4-retrospective: optional

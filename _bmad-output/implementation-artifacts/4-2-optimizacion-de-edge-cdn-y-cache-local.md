@@ -1,6 +1,6 @@
 # Story 4.2: Optimización de Edge CDN y Caché Local
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
