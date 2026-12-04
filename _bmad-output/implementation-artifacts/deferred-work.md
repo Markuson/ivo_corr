@@ -24,3 +24,12 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
   summary: Warn at build time when `PUBLIC_WEB3FORMS_KEY` is empty or a placeholder.
   evidence: `src/components/ContactModal.astro:4` falls back to `""`, so a misconfigured deploy renders a form that always fails.
+- source_spec: `_bmad-output/implementation-artifacts/spec-project-video-mute.md`
+  summary: Give the primary and secondary project videos distinct accessible names.
+  evidence: `src/pages/[slug].astro` can render two `ProjectVideoPlayer`s, both titled "Project video" with identical "Mute video" buttons.
+- source_spec: `_bmad-output/implementation-artifacts/spec-about-modal-avatar-crop-mobile.md`
+  summary: Use `max-h-dvh` instead of `max-h-screen` on the About modal panel.
+  evidence: `src/components/InfoModal.astro:33` relies on 100vh, which exceeds the visible area on iOS Safari with the toolbar shown; only `h-full` currently masks it.
+- source_spec: `_bmad-output/implementation-artifacts/spec-about-modal-avatar-crop-mobile.md`
+  summary: Rethink the About modal footer on short viewports (e.g. landscape phones).
+  evidence: The footer at `src/components/InfoModal.astro:114` is outside the scroll area and stacks vertically on mobile, leaving a very small scrollable region on ~375px-tall screens.
