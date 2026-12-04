@@ -24,3 +24,6 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-client-access-setup.md`
   summary: Warn at build time when `PUBLIC_WEB3FORMS_KEY` is empty or a placeholder.
   evidence: `src/components/ContactModal.astro:4` falls back to `""`, so a misconfigured deploy renders a form that always fails.
+- source_spec: `_bmad-output/implementation-artifacts/spec-project-video-mute.md`
+  summary: Give the primary and secondary project videos distinct accessible names.
+  evidence: `src/pages/[slug].astro` can render two `ProjectVideoPlayer`s, both titled "Project video" with identical "Mute video" buttons.
