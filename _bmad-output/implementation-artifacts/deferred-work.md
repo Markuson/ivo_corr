@@ -33,3 +33,12 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-about-modal-avatar-crop-mobile.md`
   summary: Rethink the About modal footer on short viewports (e.g. landscape phones).
   evidence: The footer at `src/components/InfoModal.astro:114` is outside the scroll area and stacks vertically on mobile, leaving a very small scrollable region on ~375px-tall screens.
+- source_spec: `_bmad-output/implementation-artifacts/spec-editorial-new-double-italic.md`
+  summary: Extract a shared pill button component for the Contact modal Send and Close buttons.
+  evidence: `src/components/ContactModal.astro:97` and `:117` repeat nearly identical long class lists.
+- source_spec: `_bmad-output/implementation-artifacts/spec-editorial-new-double-italic.md`
+  summary: Grid thumbnail captions render in Editorial New via the global `h3` rule; Figma uses Neue Montreal (Cuerpo).
+  evidence: `src/components/ProjectThumbnail.astro:99` has no font class, so `h1, h2, h3 { font-family: var(--font-display) }` in `src/styles/global.css` applies.
+- source_spec: `_bmad-output/implementation-artifacts/spec-editorial-new-double-italic.md`
+  summary: Align mobile side margins between the header (24px) and the project detail content (12px).
+  evidence: `src/layouts/BaseLayout.astro:94` uses `left-6`/`right-6` while `src/pages/[slug].astro:81` uses `px-3`.

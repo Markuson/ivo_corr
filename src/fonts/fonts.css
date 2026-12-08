@@ -6,7 +6,10 @@
  *   public/fonts/editorial-new/
  *
  * Neue Montreal — Klim Type Foundry
- * Editorial New — Pangram Pangram / Klim Type Foundry
+ * Editorial New — Pangram Pangram
+ *
+ * Editorial New is only available as its Italic cut, so every display text
+ * renders italic without needing the `italic` utility.
  */
 
 @font-face {
@@ -20,8 +23,8 @@
 
 @font-face {
   font-family: 'Editorial New';
-  src: url('/fonts/editorial-new/EditorialNew-Regular.woff2') format('woff2');
+  src: url('/fonts/editorial-new/EditorialNew-Italic.woff2') format('woff2');
   font-weight: 400;
-  font-style: normal;
+  font-style: italic;
   font-display: swap;
 }

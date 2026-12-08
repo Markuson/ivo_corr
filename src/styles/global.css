@@ -34,6 +34,16 @@
   --text-4xl: 3rem;
   --text-5xl: 4rem;
   --text-6xl: 5rem;
+
+  /* Figma text styles: fluid from mobile at 48rem up to the 1366px Figma frame */
+  --text-cuerpo: clamp(1rem, 0.679rem + 0.669vw, 1.25rem);
+  --text-cuerpo--line-height: 1.2;
+  --text-destacados: clamp(1.25rem, 0.849rem + 0.836vw, 1.5625rem);
+  --text-destacados--line-height: 1.2;
+  --text-subtitulos: clamp(1.625rem, 0.903rem + 1.505vw, 2.1875rem);
+  --text-subtitulos--line-height: 1.2;
+  --text-titulos: clamp(2rem, 0.957rem + 2.174vw, 2.8125rem);
+  --text-titulos--line-height: 1.1;
 }
 
 @custom-variant dark (&:is([data-theme="dark"] *));
@@ -107,4 +117,10 @@ h1, h2, h3, h4, h5, h6 {
 
 h1, h2, h3 {
   font-family: var(--font-display);
+}
+
+/* Editorial New only ships as Italic: request italic so fallback fonts
+   match while it loads. The face is declared italic, so nothing is synthesized. */
+h1, h2, h3, .font-display {
+  font-style: italic;
 }
