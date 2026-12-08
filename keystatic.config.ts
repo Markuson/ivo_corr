@@ -218,11 +218,18 @@ export default config({
           },
         ),
 
-        // --- Optional long description / intro text ---
-        intro: fields.text({
-          label: "Long Description / Intro (optional)",
+        // --- Optional intro (left) and long description (right) ---
+        lead: fields.text({
+          label: "Intro (optional)",
           multiline: true,
-          description: "Extended description shown on the project detail page.",
+          description:
+            "Short highlighted text shown on the left, next to the long description, on the project detail page.",
+          validation: { length: { max: 500 } },
+        }),
+        intro: fields.text({
+          label: "Long Description (optional)",
+          multiline: true,
+          description: "Extended description shown on the right of the project detail page.",
           validation: { length: { max: 3000 } },
         }),
 

@@ -60,7 +60,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 
     <!-- Font preloads (prevent FOIT before CSS is parsed) -->
     <link rel="preload" href="/fonts/neue-montreal/NeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/editorial-new/EditorialNew-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/editorial-new/EditorialNew-Italic.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Third-party resource hints -->
     <link rel="preconnect" href="https://framerate.tv" />
@@ -91,26 +91,26 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
   </head>
   <body class="bg-bg text-text antialiased">
     <header
-      class="fixed top-0 md:top-4 left-6 md:left-12 lg:left-60 right-6 md:right-12 lg:right-60 z-[500] flex items-center justify-between pointer-events-none"
+      class="fixed top-0 md:top-4 left-6 md:left-7.5 right-6 md:right-7.5 z-[500] flex items-center justify-between pointer-events-none"
     >
       <div class="flex items-center gap-4 pointer-events-auto">
         <a href="/" aria-label="Home" class="flex items-center justify-center">
           <AnimatedLogo class="w-12 h-12" />
         </a>
         <span
-          class="font-body font-light text-lg tracking-[0.2em] opacity-70 hidden sm:inline-block pt-1"
+          class="font-body text-cuerpo hidden sm:inline-block pt-1"
           >{globalSettings.name}</span
         >
       </div>
 
-      <div class="flex items-center gap-8 md:gap-12 pointer-events-auto">
+      <div class="flex items-center gap-8 md:gap-7.5 pointer-events-auto">
         <nav
           aria-label="Primary"
-          class="flex items-center gap-6 font-body font-light text-lg tracking-[0.2em]"
+          class="flex items-center gap-6 font-body text-cuerpo"
         >
           <button
             id="info-trigger"
-            class="bg-transparent border-none cursor-pointer font-body font-light text-lg tracking-[0.2em] text-text hover:opacity-70 transition-opacity"
+            class="bg-transparent border-none cursor-pointer font-body text-cuerpo text-text hover:opacity-70 transition-opacity"
             aria-label="Open info"
           >About me</button>
         </nav>

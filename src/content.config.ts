@@ -107,6 +107,9 @@ const projects = defineCollection({
       })
     ).default([]),
 
+    // Optional short intro shown left of the long description on the detail page
+    lead: z.string().max(500).optional(),
+
     // Optional extended description for detail page
     intro: z.string().max(3000).optional(),
 

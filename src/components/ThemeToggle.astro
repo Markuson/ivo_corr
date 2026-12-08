@@ -1,21 +1,10 @@
 ---
 ---
 
-<button class="relative z-[1000] bg-transparent border-none p-0 leading-none group shrink-0 flex-none" aria-label="Toggle theme" data-theme-toggle>
-  <span class="relative block w-[44px] h-[22px] min-w-[44px] rounded-full bg-text transition-colors duration-300 ease-in-out group-hover:bg-accent">
+<button class="relative z-[1000] bg-transparent border-none p-2 -m-2 leading-none group shrink-0 flex-none rounded-full focus:outline-none focus-visible:outline-2 focus-visible:outline-text" aria-label="Toggle theme" data-theme-toggle>
+  <span class="relative block w-7 h-3.5 rounded-full bg-text/50 transition-colors duration-300 ease-in-out group-hover:bg-accent">
     <!-- Knob -->
-    <span class="absolute top-[3px] left-[3px] w-4 h-4 rounded-full bg-bg z-10 transition-transform duration-300 ease-in-out pointer-events-none dark:translate-x-[22px]"></span>
-    
-    <!-- Sun -->
-    <svg class="absolute top-1/2 -translate-y-1/2 left-[7px] text-bg z-20 pointer-events-none transition-opacity duration-300 ease-in-out opacity-100 dark:opacity-30" width="10" height="10" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.93 3.93l1.41 1.41M14.66 14.66l1.41 1.41M3.93 16.07l1.41-1.41M14.66 5.34l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    
-    <!-- Moon -->
-    <svg class="absolute top-1/2 -translate-y-1/2 right-[7px] text-bg z-20 pointer-events-none transition-opacity duration-300 ease-in-out opacity-30 dark:opacity-100" width="10" height="10" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M17.39 10.74A8 8 0 019.26 2.61 8 8 0 1017.39 10.74z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <span class="absolute top-0 left-0 w-3.5 h-3.5 rounded-full bg-text transition-transform duration-300 ease-in-out pointer-events-none dark:translate-x-3.5"></span>
   </span>
 </button>
 
