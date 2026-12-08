@@ -1,4 +1,6 @@
 ---
+import VideoMuteButton from "./VideoMuteButton.astro";
+
 export interface Props {
   framerateId: string;
   posterUrl?: string;
@@ -9,7 +11,7 @@ const { framerateId, posterUrl, projectId } = Astro.props;
 ---
 
 <div
-  class="project-video-player relative w-full aspect-video bg-text/5 overflow-hidden"
+  class="project-video-player group/video relative w-full aspect-video bg-text/5 overflow-hidden"
   transition:name={projectId ? `project-thumb-${projectId}` : undefined}
   transition:animate="morph"
 >
@@ -25,7 +27,7 @@ const { framerateId, posterUrl, projectId } = Astro.props;
   }
 
   <iframe
-    data-src={`https://framerate.tv/embed/${framerateId}?autoplay=1&loop=1&controls=0`}
+    data-src={`https://framerate.tv/embed/${framerateId}?autoplay=1&muted=1&loop=1&controls=0`}
     allow="autoplay; fullscreen; picture-in-picture"
     title="Project video"
     class="pointer-events-none absolute inset-0 w-full h-full"
@@ -33,23 +35,7 @@ const { framerateId, posterUrl, projectId } = Astro.props;
     data-fallback-timeout="15000"
   />
 
-  <button
-    type="button"
-    class="project-video-player__mute hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-10 h-10 items-center justify-center rounded-full bg-black/50 text-light cursor-pointer border-none hover:bg-black/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-light focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-    aria-label="Mute video"
-    aria-pressed="false"
-  >
-    <svg class="project-video-player__icon-sound" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-    </svg>
-    <svg class="project-video-player__icon-muted" hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-      <line x1="23" y1="9" x2="17" y2="15" />
-      <line x1="17" y1="9" x2="23" y2="15" />
-    </svg>
-  </button>
+  <VideoMuteButton />
 
   <div
     class="project-video-player__fallback hidden absolute inset-0 flex items-center justify-center bg-text/5 z-20"
@@ -62,87 +48,6 @@ const { framerateId, posterUrl, projectId } = Astro.props;
 </div>
 
 <script>
-  // framerate.tv embeds speak the player.js postMessage protocol
-  const PLAYER_CONTEXT = "player.js";
-  const PLAYER_ORIGIN = "https://framerate.tv";
-  const HANDSHAKE_TIMEOUT_MS = 5000;
-
-  function sendPlayerCommand(iframe: HTMLIFrameElement, method: string) {
-    iframe.contentWindow?.postMessage(JSON.stringify({ context: PLAYER_CONTEXT, version: "1.0", method }), PLAYER_ORIGIN);
-  }
-
-  // Without a working postMessage channel our button can't control audio,
-  // so hand the embed's own controls back to the user.
-  function restoreNativeControls(iframe: HTMLIFrameElement) {
-    iframe.classList.remove("pointer-events-none");
-    iframe.removeAttribute("tabindex");
-    iframe.src = iframe.src.replace("&controls=0", "");
-  }
-
-  function parsePlayerMessage(data: unknown): { event?: unknown; value?: unknown } | null {
-    let parsed = data;
-    if (typeof parsed === "string") {
-      try {
-        parsed = JSON.parse(parsed);
-      } catch {
-        return null;
-      }
-    }
-    if (typeof parsed !== "object" || parsed === null) return null;
-    if ((parsed as { context?: unknown }).context !== PLAYER_CONTEXT) return null;
-    return parsed as { event?: unknown; value?: unknown };
-  }
-
-  function initMuteButton(iframe: HTMLIFrameElement, button: HTMLButtonElement) {
-    const soundIcon = button.querySelector(".project-video-player__icon-sound");
-    const mutedIcon = button.querySelector(".project-video-player__icon-muted");
-    const listeners = new AbortController();
-    let muted = false;
-    let connected = false;
-
-    function render() {
-      button.setAttribute("aria-pressed", String(muted));
-      soundIcon?.toggleAttribute("hidden", muted);
-      mutedIcon?.toggleAttribute("hidden", !muted);
-    }
-
-    function onMessage(e: MessageEvent) {
-      if (e.origin !== PLAYER_ORIGIN || e.source !== iframe.contentWindow) return;
-      const message = parsePlayerMessage(e.data);
-      if (!message) return;
-      if (message.event === "ready") {
-        sendPlayerCommand(iframe, "getMuted");
-      } else if (message.event === "getMuted") {
-        connected = true;
-        muted = message.value === true;
-        render();
-        button.classList.replace("hidden", "flex");
-      }
-    }
-
-    window.addEventListener("message", onMessage, { signal: listeners.signal });
-    document.addEventListener("astro:before-swap", function () {
-      listeners.abort();
-    }, { once: true });
-
-    iframe.addEventListener("load", function () {
-      setTimeout(function () {
-        if (connected || !iframe.isConnected) return;
-        listeners.abort();
-        button.remove();
-        restoreNativeControls(iframe);
-      }, HANDSHAKE_TIMEOUT_MS);
-    }, { once: true });
-
-    button.addEventListener("click", function () {
-      muted = !muted;
-      render();
-      sendPlayerCommand(iframe, muted ? "mute" : "unmute");
-      // Re-read so the button reflects the player's real state.
-      sendPlayerCommand(iframe, "getMuted");
-    });
-  }
-
   function initProjectVideoPlayers() {
     document.querySelectorAll(".project-video-player:not([data-initialized])").forEach(function (player) {
       player.setAttribute("data-initialized", "");
@@ -150,9 +55,8 @@ const { framerateId, posterUrl, projectId } = Astro.props;
       const iframe = player.querySelector("iframe");
       const fallback = player.querySelector<HTMLElement>(".project-video-player__fallback");
       const poster = player.querySelector<HTMLElement>(".project-video-player__poster");
-      const muteButton = player.querySelector<HTMLButtonElement>(".project-video-player__mute");
+      const muteButton = player.querySelector<HTMLButtonElement>(".video-mute-button");
       if (!iframe || !fallback) return;
-      if (muteButton) initMuteButton(iframe, muteButton);
 
       const TIMEOUT_MS = Number(iframe.dataset.fallbackTimeout) || 15000;
       let loaded = false;

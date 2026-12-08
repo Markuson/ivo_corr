@@ -1,0 +1,37 @@
+<!--
+  Mute toggle for a framerate.tv embed. Place it next to the iframe it controls,
+  inside a positioned `group/video` container; it wires itself to the iframe in
+  its parent. On hover-capable devices it only shows while the video is hovered.
+-->
+<button
+  type="button"
+  class="video-mute-button hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-10 h-10 items-center justify-center rounded-full bg-black/50 text-light cursor-pointer border-none pointer-events-auto [@media(hover:hover)]:opacity-0 group-hover/video:opacity-100 focus-visible:opacity-100 hover:bg-black/70 transition-[opacity,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-light focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+  aria-label="Mute video"
+  aria-pressed="true"
+>
+  <svg class="video-mute-button__icon-sound" hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </svg>
+  <svg class="video-mute-button__icon-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <line x1="23" y1="9" x2="17" y2="15" />
+    <line x1="17" y1="9" x2="23" y2="15" />
+  </svg>
+</button>
+
+<script>
+  import { initMuteButton } from "../lib/framerate-player";
+
+  function initVideoMuteButtons() {
+    document.querySelectorAll<HTMLButtonElement>(".video-mute-button:not([data-initialized])").forEach(function (button) {
+      button.setAttribute("data-initialized", "");
+      const iframe = button.parentElement?.querySelector("iframe");
+      if (iframe) initMuteButton(iframe, button);
+    });
+  }
+
+  initVideoMuteButtons();
+  document.addEventListener("astro:page-load", initVideoMuteButtons);
+</script>
