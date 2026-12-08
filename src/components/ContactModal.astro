@@ -94,13 +94,15 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
           <button
             type="submit"
             id="contact-submit"
-            class="inline-flex items-center gap-3 px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display text-lg hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            class="relative inline-flex items-center justify-center px-10 py-3 rounded-full border border-white/30 bg-white/10 text-white font-display text-lg hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
+            <!-- The label keeps its space while sending so the button never resizes -->
             <span id="contact-submit-label">Send</span>
-            <svg id="contact-spinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg id="contact-spinner" hidden class="absolute inset-0 m-auto animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
             </svg>
           </button>
+          <span id="contact-submit-status" class="sr-only" aria-live="polite"></span>
         </div>
       </form>
     </div>
@@ -171,6 +173,19 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
     return document.getElementById('contact-modal');
   }
 
+  // Swaps the Send label for a centred spinner without changing the button size,
+  // and announces the state to screen readers since the label text never changes.
+  function setSubmitting(overlay, isSubmitting) {
+    var submitBtn = overlay.querySelector('#contact-submit');
+    var submitLabel = overlay.querySelector('#contact-submit-label');
+    var spinner = overlay.querySelector('#contact-spinner');
+    var status = overlay.querySelector('#contact-submit-status');
+    if (submitBtn) submitBtn.setAttribute('aria-busy', String(isSubmitting));
+    if (submitLabel) submitLabel.classList.toggle('invisible', isSubmitting);
+    if (spinner) spinner.toggleAttribute('hidden', !isSubmitting);
+    if (status) status.textContent = isSubmitting ? 'Sending…' : '';
+  }
+
   function resetContactForm() {
     var overlay = getContactOverlay();
     if (!overlay) return;
@@ -179,14 +194,11 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
     var successView = overlay.querySelector('.contact-success-view');
     var errorEl = overlay.querySelector('#contact-error');
     var submitBtn = overlay.querySelector('#contact-submit');
-    var submitLabel = overlay.querySelector('#contact-submit-label');
-    var spinner = overlay.querySelector('#contact-spinner');
 
     if (form) form.reset();
     if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
     if (submitBtn) submitBtn.removeAttribute('disabled');
-    if (submitLabel) submitLabel.textContent = 'Send';
-    if (spinner) spinner.classList.add('hidden');
+    setSubmitting(overlay, false);
     if (formView) formView.classList.remove('hidden');
     if (successView) successView.classList.add('hidden');
   }
@@ -262,16 +274,13 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
         e.preventDefault();
 
         var submitBtn = overlay.querySelector('#contact-submit');
-        var submitLabel = overlay.querySelector('#contact-submit-label');
-        var spinner = overlay.querySelector('#contact-spinner');
         var errorEl = overlay.querySelector('#contact-error');
         var formView = overlay.querySelector('.contact-form-view');
         var successView = overlay.querySelector('.contact-success-view');
 
         // Set loading state
         if (submitBtn) submitBtn.setAttribute('disabled', '');
-        if (submitLabel) submitLabel.textContent = 'Sending…';
-        if (spinner) spinner.classList.remove('hidden');
+        setSubmitting(overlay, true);
         if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
 
         var data = new FormData(form);
@@ -286,6 +295,7 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
           .then(function (res) { return res.json(); })
           .then(function (json) {
             if (json.success) {
+              setSubmitting(overlay, false);
               if (formView) formView.classList.add('hidden');
               if (successView) { successView.classList.remove('hidden'); successView.classList.add('flex'); }
             } else {
@@ -294,8 +304,7 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
           })
           .catch(function (err) {
             if (submitBtn) submitBtn.removeAttribute('disabled');
-            if (submitLabel) submitLabel.textContent = 'Send';
-            if (spinner) spinner.classList.add('hidden');
+            setSubmitting(overlay, false);
             if (errorEl) {
               errorEl.textContent = err.message || 'Something went wrong. Please try again.';
               errorEl.classList.remove('hidden');
