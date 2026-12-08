@@ -28,6 +28,10 @@ Things to know:
   not only content. Protect `main` if that is a concern.
 - Every save is a commit to the default branch and triggers a Vercel
   production deploy.
+- The Keystatic dashboard shows a **Current branch** section with a
+  **Create branch** option. Keystatic always renders it in GitHub mode and has
+  no setting to hide it. The client should ignore it and always edit on the
+  default branch: content saved on another branch is not published.
 - The GitHub App is owned by `Markuson` and must stay installed on this
   repository. If the client sees a "no access" screen, check
   **Account Settings → Applications → Installed GitHub Apps** and confirm the

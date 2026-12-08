@@ -14,6 +14,12 @@ export default config({
           : {}),
       },
 
+  // Only the content the client edits; Keystatic has no option to hide the
+  // dashboard's branch section (see docs/client-access-setup.md).
+  ui: {
+    navigation: ["globalSettings", "projects"],
+  },
+
   singletons: {
     globalSettings: singleton({
       label: "Global Settings (About Me & Contact)",
