@@ -2,10 +2,11 @@
   Mute toggle for a framerate.tv embed. Place it next to the iframe it controls,
   inside a positioned `group/video` container; it wires itself to the iframe in
   its parent. On hover-capable devices it only shows while the video is hovered.
+  It counter-scales --hero-media-scale so it keeps its size inside the scaled hero.
 -->
 <button
   type="button"
-  class="video-mute-button hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-10 h-10 items-center justify-center rounded-full bg-black/50 text-light cursor-pointer border-none pointer-events-auto [@media(hover:hover)]:opacity-0 group-hover/video:opacity-100 focus-visible:opacity-100 hover:bg-black/70 transition-[opacity,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-light focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+  class="video-mute-button hidden absolute bottom-[calc(1rem/var(--hero-media-scale,1))] left-1/2 -translate-x-1/2 origin-bottom scale-[calc(1/var(--hero-media-scale,1))] z-30 w-10 h-10 items-center justify-center rounded-full bg-black/50 text-light cursor-pointer border-none pointer-events-auto [@media(hover:hover)]:opacity-0 group-hover/video:opacity-100 focus-visible:opacity-100 hover:bg-black/70 transition-[opacity,background-color] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-light focus-visible:ring-offset-2 focus-visible:ring-offset-black"
   aria-label="Mute video"
   aria-pressed="true"
 >
