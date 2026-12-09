@@ -4,22 +4,24 @@ import ScrollHint from "./ScrollHint.astro";
 
 <!--
   DESKTOP (md+): scroll-scrub layout — tall container, sticky text behind absolute video.
-  MOBILE portrait: simple flex-column — text on top, video below. No JS needed for layout.
+  The media starts reduced under the title in CSS, so it is right before the JS runs.
+  MOBILE portrait and DESKTOP with reduced motion: simple flex-column — text on top,
+  video below. No JS needed for layout.
   The JS only attaches the scroll listener on desktop.
 -->
 
-<!-- ── MOBILE PORTRAIT LAYOUT (hidden on md+) ──────────────────────────── -->
-<div class="hero-mobile-layout md:hidden w-full h-[100dvh] flex flex-col items-center justify-center gap-[6dvh] bg-bg px-6">
+<!-- ── STATIC LAYOUT (mobile, and md+ with reduced motion) ─────────────── -->
+<div class="hero-mobile-layout md:hidden md:motion-reduce:flex w-full h-[100dvh] flex flex-col items-center justify-center gap-[6dvh] bg-bg px-6">
   <div class="w-full text-center">
     <slot name="text" />
   </div>
-  <div class="w-full aspect-video [&_iframe]:w-full [&_iframe]:h-full [&_video]:w-full [&_video]:h-full">
+  <div class="w-full md:max-w-[min(64rem,calc(60dvh*16/9))] aspect-video [&_iframe]:w-full [&_iframe]:h-full [&_video]:w-full [&_video]:h-full">
     <slot name="media" />
   </div>
 </div>
 
-<!-- ── DESKTOP SCROLL-SCRUB LAYOUT (hidden on mobile) ──────────────────── -->
-<div class="hero-scroll-morph relative w-full h-[200dvh] bg-bg hidden md:block">
+<!-- ── DESKTOP SCROLL-SCRUB LAYOUT (hidden on mobile and with reduced motion) -->
+<div class="hero-scroll-morph relative w-full h-[200dvh] bg-bg hidden md:block md:motion-reduce:hidden">
   <!-- STICKY TEXT: stays fixed behind the video -->
   <div class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start z-0 text-center">
     <div class="transform translate-y-[25dvh]">
@@ -34,7 +36,7 @@ import ScrollHint from "./ScrollHint.astro";
   <div class="absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
     <div class="sticky top-0 w-full h-dvh flex flex-col items-center justify-start pointer-events-none overflow-hidden">
       <div
-        class="hero-scroll-morph__media w-full h-full bg-bg origin-top will-change-transform motion-reduce:transform-none! [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:object-cover [&_video]:w-full [&_video]:h-full [&_video]:object-cover [&_video]:pointer-events-auto"
+        class="hero-scroll-morph__media w-full h-full bg-bg origin-top will-change-transform [transform:translateY(50dvh)_scale(0.4)] [--hero-media-scale:0.4] [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:object-cover [&_video]:w-full [&_video]:h-full [&_video]:object-cover [&_video]:pointer-events-auto"
       >
         <slot name="media" />
       </div>
@@ -59,10 +61,8 @@ import ScrollHint from "./ScrollHint.astro";
     if (!media) return;
 
     // ── prefers-reduced-motion ─────────────────────────────────────────────
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      media.style.opacity = '1';
-      return;
-    }
+    // The static layout replaces this one in CSS, so there is nothing to scrub.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let ticking      = false;
     let hasPassedHero = false;
