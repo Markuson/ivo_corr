@@ -42,3 +42,7 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-editorial-new-double-italic.md`
   summary: Align mobile side margins between the header (24px) and the project detail content (12px).
   evidence: `src/layouts/BaseLayout.astro:94` uses `left-6`/`right-6` while `src/pages/[slug].astro:81` uses `px-3`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-custom-favicon.md`
+  summary: Add a site.webmanifest with 192/512 px icons and a theme-color meta for Android/PWA home-screen icons.
+  evidence: Only favicon.svg/.ico and apple-touch-icon exist; Android "Add to Home screen" falls back to a low-resolution icon.
