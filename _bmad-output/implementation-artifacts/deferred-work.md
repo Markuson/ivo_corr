@@ -46,3 +46,16 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-custom-favicon.md`
   summary: Add a site.webmanifest with 192/512 px icons and a theme-color meta for Android/PWA home-screen icons.
   evidence: Only favicon.svg/.ico and apple-touch-icon exist; Android "Add to Home screen" falls back to a low-resolution icon.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-info-page.md`
+  summary: HTML-escape CMS strings rendered with `set:html` on the Info page (headline, bio) and tighten the `_..._` bio trigger regex.
+  evidence: `src/pages/info.astro` (ported unchanged from the old modal) injects `infoModalHeadline` and `bio` raw, bypassing the `allowHTML: false` stance; snake_case or emails with underscores turn into stray buttons.
+- source_spec: `_bmad-output/implementation-artifacts/spec-info-page.md`
+  summary: Guard optional `areasOfWork` / `selectedClients` on the Info page so an empty or missing list hides its row instead of breaking the build.
+  evidence: `src/content.config.ts` marks both optional while `src/pages/info.astro` calls `.join` unconditionally.
+- source_spec: `_bmad-output/implementation-artifacts/spec-info-page.md`
+  summary: Rename the `infoModalHeadline` global setting now that Info is a page.
+  evidence: The modal no longer exists; renaming touches the Keystatic schema and stored content, so it was kept out of this change.
+- source_spec: `_bmad-output/implementation-artifacts/spec-info-page.md`
+  summary: Return focus to the triggering element when `ContactModal` closes.
+  evidence: `src/components/ContactModal.astro` focuses `#contact-name` on open but never restores focus, so keyboard users opening it from the Info bio land on `<body>`.

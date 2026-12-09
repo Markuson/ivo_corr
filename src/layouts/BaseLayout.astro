@@ -1,7 +1,6 @@
 ---
 import ThemeToggle from "../components/ThemeToggle.astro";
 import AnimatedLogo from "../components/AnimatedLogo.astro";
-import InfoModal from "../components/InfoModal.astro";
 import ContactModal from "../components/ContactModal.astro";
 import { ViewTransitions } from "astro:transitions";
 import globalSettings from "../content/global-settings/index.json";
@@ -24,6 +23,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const isInfoPage = /^\/info\/?$/.test(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -110,11 +110,14 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
           aria-label="Primary"
           class="flex items-center gap-6 font-body text-cuerpo"
         >
-          <button
-            id="info-trigger"
-            class="bg-transparent border-none cursor-pointer font-body text-cuerpo text-text hover:opacity-70 transition-opacity"
-            aria-label="Open info"
-          >Info</button>
+          <a
+            href="/info"
+            aria-current={isInfoPage ? "page" : undefined}
+            class:list={[
+              "font-body text-cuerpo transition-colors hover:text-text focus-visible:text-text",
+              isInfoPage ? "text-text" : "text-text/55",
+            ]}
+          >Info</a>
         </nav>
         <ThemeToggle />
       </div>
@@ -122,7 +125,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 
     <slot />
 
-    <InfoModal />
     <ContactModal />
 
     <script is:inline>
@@ -156,19 +158,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
           });
         }
       };
-    </script>
-
-    <script>
-      function bindInfoTrigger() {
-        var trigger = document.getElementById('info-trigger');
-        if (!trigger || trigger.hasAttribute('data-trigger-initialized')) return;
-        trigger.setAttribute('data-trigger-initialized', '');
-        trigger.addEventListener('click', function () {
-          document.dispatchEvent(new CustomEvent('open-info-modal'));
-        });
-      }
-      bindInfoTrigger();
-      document.addEventListener('astro:page-load', bindInfoTrigger);
     </script>
   </body>
 </html>
