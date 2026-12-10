@@ -59,3 +59,6 @@ Items surfaced during review that are pre-existing issues not caused by the curr
 - source_spec: `_bmad-output/implementation-artifacts/spec-info-page.md`
   summary: Return focus to the triggering element when `ContactModal` closes.
   evidence: `src/components/ContactModal.astro` focuses `#contact-name` on open but never restores focus, so keyboard users opening it from the Info bio land on `<body>`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-global-footer.md`
+  summary: Derive the Info avatar's height budget from the real footer height instead of the hard-coded 24rem.
+  evidence: `src/pages/info.astro` caps the avatar with `calc((100dvh-24rem)*415/504)`; text zoom, wrapped social links or a footer redesign would exceed the budget and push the footer below the fold again.

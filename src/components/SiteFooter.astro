@@ -1,0 +1,140 @@
+---
+import globalSettings from "../content/global-settings/index.json";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer mt-auto px-6 md:px-7.5 pb-6 md:pb-7.5">
+  <div
+    class="grid grid-cols-1 lg:grid-cols-12 gap-x-7.5 gap-y-4 font-body text-cuerpo"
+  >
+    <!-- Left: copyright -->
+    <p class="lg:col-span-6">
+      {globalSettings.name}<br />&copy;{currentYear}
+    </p>
+
+    <!-- Center: social -->
+    {
+      (globalSettings.linkedinUrl || globalSettings.instagramUrl || globalSettings.behanceUrl) && (
+        <div class="lg:col-start-7 lg:col-span-3">
+          <p>SOCIAL</p>
+          <div class="flex flex-wrap gap-x-3 text-text/60">
+            {globalSettings.linkedinUrl && (
+              <a
+                href={globalSettings.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:opacity-70 transition-opacity"
+              >
+                LinkedIn
+              </a>
+            )}
+            {globalSettings.instagramUrl && (
+              <a
+                href={globalSettings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:opacity-70 transition-opacity"
+              >
+                Instagram
+              </a>
+            )}
+            {globalSettings.behanceUrl && (
+              <a
+                href={globalSettings.behanceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:opacity-70 transition-opacity"
+              >
+                Behance
+              </a>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    <!-- Right: contact -->
+    <div class="lg:col-start-10 lg:col-span-3">
+      <p>CONTACT</p>
+      <p class="text-text/60">
+        <a
+          href={`mailto:${globalSettings.email}`}
+          data-email={globalSettings.email}
+          class="footer-contact-email hover:opacity-70 transition-opacity break-all"
+        >
+          {globalSettings.email}
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- Copy email toast -->
+<div
+  id="footer-email-toast"
+  class="email-toast fixed bottom-8 left-1/2 -translate-x-1/2 z-[1010] bg-accent text-light font-body text-sm tracking-wider px-5 py-3 rounded-full pointer-events-none"
+  role="status"
+  aria-live="polite"
+></div>
+
+<style is:global>
+  .email-toast {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .email-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+
+<script>
+  var EMAIL_TOAST_DURATION = 2500;
+  var emailToastTimer = null;
+
+  function showEmailToast() {
+    var toast = document.getElementById("footer-email-toast");
+    if (!toast) return;
+    // Reset text content (even to the same string) so aria-live picks up a
+    // fresh mutation and re-announces on repeated consecutive copies.
+    toast.textContent = "";
+    toast.classList.add("is-visible");
+    if (emailToastTimer) {
+      clearTimeout(emailToastTimer);
+    }
+    requestAnimationFrame(function () {
+      toast.textContent = "Email copied to clipboard";
+    });
+    emailToastTimer = setTimeout(function () {
+      toast.classList.remove("is-visible");
+      emailToastTimer = null;
+    }, EMAIL_TOAST_DURATION);
+  }
+
+  function bindFooterEmailCopy() {
+    var emailLink = document.querySelector(".site-footer .footer-contact-email");
+    if (!emailLink || emailLink.hasAttribute("data-email-copy-bound")) return;
+    emailLink.setAttribute("data-email-copy-bound", "");
+    emailLink.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        return;
+      }
+      e.preventDefault();
+      var email = emailLink.getAttribute("data-email") || "";
+      navigator.clipboard
+        .writeText(email)
+        .then(showEmailToast)
+        .catch(function () {
+          window.location.href = emailLink.href;
+        });
+    });
+  }
+
+  bindFooterEmailCopy();
+  document.addEventListener("astro:page-load", bindFooterEmailCopy);
+</script>
