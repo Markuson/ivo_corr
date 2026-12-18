@@ -6,7 +6,7 @@
   "framerateId": "dfd49a34-e211-49d3-9033-767e85350743",
   "thumbnailId": "portfolio/zyalcahtps1thhhpxtgy",
   "hoverGifId": "portfolio/fuyrcijktemivfgz6kej",
-  "mediaItems": [
+  "galleryTop": [
     {
       "type": "image",
       "publicId": "portfolio/tmpnq5rrsbcqztxrnueg"
@@ -14,7 +14,9 @@
     {
       "type": "gif",
       "publicId": "portfolio/fzltdklvxsakhldlsqe3"
-    },
+    }
+  ],
+  "galleryBottom": [
     {
       "type": "image",
       "publicId": "portfolio/mbb0pig2xuopotthryjv"

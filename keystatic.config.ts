@@ -1,5 +1,6 @@
 import { config, singleton, collection, fields } from "@keystatic/core";
 import { cloudinaryField } from "./src/components/admin/cloudinary-field";
+import { cloudinaryGalleryField } from "./src/components/admin/cloudinary-gallery-field";
 
 export default config({
   storage: import.meta.env.DEV
@@ -147,8 +148,8 @@ export default config({
         }),
 
         // --- Secondary media (framerate.tv) ---
-        // OPTIONAL: Same architecture as framerateId. Render on the detail page
-        // mixed among media gallery images and GIFs.
+        // OPTIONAL: Same architecture as framerateId. Rendered on the detail page
+        // between Gallery 1 and the intro text.
         secondaryFramerateId: fields.text({
           label: "Secondary framerate.tv Video ID (optional)",
           description:
@@ -185,44 +186,24 @@ export default config({
           required: false,
         }),
 
-        // --- Mixed media gallery (images + GIFs, freely orderable) ---
-        // The editor can mix static images and animated GIFs in any order.
+        // --- Media galleries (images + GIFs, freely orderable) ---
+        // Two independent blocks on the detail page; the client decides how many
+        // items go in each. Edited as a thumbnail grid (custom field).
         // ARCHITECTURE: Each item stores only the Cloudinary public_id — never full URLs.
-        mediaItems: fields.array(
-          fields.object({
-            type: fields.select({
-              label: "Media Type",
-              description: "Choose the type of media you are uploading.",
-              options: [
-                { label: "Static Image (JPG / PNG / WebP)", value: "image" },
-                { label: "Animated GIF", value: "gif" },
-              ],
-              defaultValue: "image",
-            }),
-            publicId: cloudinaryField({
-              label: "Upload file",
-              description: "Upload directly to Cloudinary (max 15MB).",
-              folder: "portfolio/gallery",
-              formats: ["jpg", "jpeg", "png", "webp", "gif"],
-              maxFileSize: 15 * 1024 * 1024, // 15MB
-              required: true,
-            }),
-          }),
-          {
-            label: "Media Gallery",
-            description:
-              "Add images (JPG/PNG/WebP) and animated GIFs. " +
-              "Drag the items to reorder — this order is used on the detail page and for hover previews.",
-            itemLabel: (props) => {
-              const type = props.fields.type.value as string;
-              const id = props.fields.publicId.value as string | null;
-              const typeLabel = type === "gif" ? "GIF" : "Image";
-              return id
-                ? `${typeLabel}: ${id.split("/").pop()}`
-                : `New ${typeLabel} (not uploaded yet)`;
-            },
-          },
-        ),
+        galleryTop: cloudinaryGalleryField({
+          label: "Gallery 1 (after the title, before the secondary video)",
+          description:
+            "Images (JPG/PNG/WebP) and animated GIFs shown after the title and description. " +
+            "Upload several at once, then drag the thumbnails or use the buttons to reorder.",
+          folder: "portfolio/gallery",
+        }),
+        galleryBottom: cloudinaryGalleryField({
+          label: "Gallery 2 (after the intro text)",
+          description:
+            "Images (JPG/PNG/WebP) and animated GIFs shown after the intro and long description. " +
+            "Upload several at once, then drag the thumbnails or use the buttons to reorder.",
+          folder: "portfolio/gallery",
+        }),
 
         // --- Optional intro (left) and long description (right) ---
         lead: fields.text({
