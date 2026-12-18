@@ -23,6 +23,17 @@
  */
 
 import React, { useRef, useState, useCallback } from 'react';
+import type { BasicFormField, FormFieldInputProps } from '@keystatic/core';
+import {
+  DEFAULT_MAX_FILE_SIZE,
+  MISSING_CONFIG_MESSAGE,
+  buildCloudinaryImageUrl,
+  formatsToAccept,
+  getCloudName,
+  getCloudinaryConfig,
+  uploadToCloudinary,
+  validateUploadFile,
+} from './cloudinary-upload';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -42,31 +53,8 @@ export interface CloudinaryFieldOptions {
   required?: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Helper: Reconstruct preview URL from public_id
-// ---------------------------------------------------------------------------
 function buildPreviewUrl(publicId: string, cloudName: string): string {
-  return `https://res.cloudinary.com/${cloudName}/image/upload/w_400,q_auto,f_auto/${publicId}`;
-}
-
-// ---------------------------------------------------------------------------
-// Helper: formats array → accept attribute string for <input type="file">
-// e.g. ['gif','jpg','png'] → 'image/gif,image/jpeg,image/png'
-// ---------------------------------------------------------------------------
-const MIME_MAP: Record<string, string> = {
-  gif: 'image/gif',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  svg: 'image/svg+xml',
-  mp4: 'video/mp4',
-  webm: 'video/webm',
-};
-
-function formatsToAccept(formats: string[]): string {
-  const mimes = [...new Set(formats.map((f) => MIME_MAP[f.toLowerCase()] ?? `image/${f}`))];
-  return mimes.join(',');
+  return buildCloudinaryImageUrl(publicId, cloudName, 'w_400,q_auto,f_auto');
 }
 
 // ---------------------------------------------------------------------------
@@ -101,13 +89,10 @@ function UploadFieldInput({
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(() => {
-    const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const cloudName = getCloudName();
     return value && cloudName ? buildPreviewUrl(value, cloudName) : null;
   });
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME as string | undefined;
-  const uploadPreset = import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET as string | undefined;
 
   const handleFileChange = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,19 +102,17 @@ function UploadFieldInput({
       setError(null);
 
       // Client-side size guard
-      if (file.size > maxFileSize) {
-        setError(
-          `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed: ${(maxFileSize / 1024 / 1024).toFixed(0)} MB.`,
-        );
+      const validationError = validateUploadFile(file, { maxFileSize });
+      if (validationError) {
+        setError(validationError);
         // Reset the input so the user can try again
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
       }
 
-      if (!cloudName || !uploadPreset) {
-        setError(
-          'Missing Cloudinary configuration. Set PUBLIC_CLOUDINARY_CLOUD_NAME and PUBLIC_CLOUDINARY_UPLOAD_PRESET in your .env file.',
-        );
+      const config = getCloudinaryConfig();
+      if (!config) {
+        setError(MISSING_CONFIG_MESSAGE);
         return;
       }
 
@@ -137,42 +120,11 @@ function UploadFieldInput({
       setProgress(0);
 
       try {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', uploadPreset);
-        formData.append('folder', folder);
-
-        // Use XMLHttpRequest so we can track upload progress
-        const result = await new Promise<{ public_id: string }>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`);
-
-          xhr.upload.onprogress = (ev) => {
-            if (ev.lengthComputable) {
-              setProgress(Math.round((ev.loaded / ev.total) * 100));
-            }
-          };
-
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              resolve(JSON.parse(xhr.responseText));
-            } else {
-              try {
-                const body = JSON.parse(xhr.responseText);
-                reject(new Error(body?.error?.message ?? `Upload failed (HTTP ${xhr.status})`));
-              } catch {
-                reject(new Error(`Upload failed (HTTP ${xhr.status})`));
-              }
-            }
-          };
-
-          xhr.onerror = () => reject(new Error('Network error during upload.'));
-          xhr.send(formData);
-        });
+        const result = await uploadToCloudinary(file, { ...config, folder, onProgress: setProgress });
 
         // Store only the public_id, never the full URL
-        onChange(result.public_id);
-        setPreviewUrl(buildPreviewUrl(result.public_id, cloudName));
+        onChange(result.publicId);
+        setPreviewUrl(buildPreviewUrl(result.publicId, config.cloudName));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Upload failed.');
       } finally {
@@ -182,7 +134,7 @@ function UploadFieldInput({
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     },
-    [cloudName, uploadPreset, folder, maxFileSize, onChange],
+    [folder, maxFileSize, onChange],
   );
 
   const handleRemove = useCallback(() => {
@@ -353,53 +305,43 @@ function UploadFieldInput({
  *   folder: 'portfolio/thumbnails',
  * }),
  */
-export function cloudinaryField(options: CloudinaryFieldOptions) {
+export function cloudinaryField(options: CloudinaryFieldOptions): BasicFormField<string | null> {
   const {
     label,
     description,
     folder = 'portfolio',
     formats = ['gif', 'jpg', 'jpeg', 'png', 'webp'],
-    maxFileSize = 15 * 1024 * 1024, // 15 MB default
+    maxFileSize = DEFAULT_MAX_FILE_SIZE,
     required = false,
   } = options;
 
+  const parse = (value: unknown): string | null =>
+    typeof value === 'string' && value.length > 0 ? value : null;
+
   return {
-    kind: 'form' as const,
+    kind: 'form',
     formKind: undefined,
 
-    defaultValue(): string | null {
+    defaultValue() {
       return null;
     },
 
-    parse(value: unknown): string | null {
-      if (typeof value === 'string' && value.length > 0) return value;
-      return null;
+    parse,
+
+    serialize(value) {
+      return { value: value ?? undefined };
     },
 
-    serialize(value: string | null): { value: unknown } {
-      return { value: value ?? null };
-    },
-
-    validate(value: string | null): string | null {
+    validate(value) {
       if (required && !value) {
         throw new Error(`${label} is required.`);
       }
       return value;
     },
 
-    reader: {
-      parse(value: unknown): string | null {
-        if (typeof value === 'string' && value.length > 0) return value;
-        return null;
-      },
-    },
+    reader: { parse },
 
-    Input(props: {
-      value: string | null;
-      onChange: (v: string | null) => void;
-      autoFocus: boolean;
-      forceValidation: boolean;
-    }) {
+    Input(props: FormFieldInputProps<string | null>) {
       return React.createElement(UploadFieldInput, {
         ...props,
         label,
