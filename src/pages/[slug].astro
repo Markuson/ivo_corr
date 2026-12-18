@@ -27,6 +27,9 @@ const posterUrl = project.data.thumbnailId
 
 const firstPair = project.data.mediaItems.slice(0, 2);
 const remainingItems = project.data.mediaItems.slice(2);
+const lead = project.data.lead?.trim();
+const intro = project.data.intro?.trim();
+const hasLeadOrIntro = Boolean(lead || intro);
 
 const pageTitle = project.data.client
   ? `${project.data.client} - ${project.data.title} — ivocorr`
@@ -68,7 +71,7 @@ const jsonLd = {
     <!-- 1. Video principal — full width -->
     {
       project.data.framerateId && (
-        <div class="pt-12 md:pt-0 mb-7.5">
+        <div class="pt-12 md:pt-0 mb-7.5 md:mb-12.5">
           <ProjectVideoPlayer
             framerateId={project.data.framerateId}
             posterUrl={posterUrl}
@@ -80,9 +83,9 @@ const jsonLd = {
 
     <div class="px-3 md:px-7.5">
       <!-- 2. Título + año | Descripción -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-x-7.5 mb-16 md:mb-30">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-x-7.5 mb-16 md:mb-12.5">
         <div>
-          <div class="flex items-start justify-between mb-2">
+          <div class="flex items-start justify-between mb-2 md:mb-0">
             <h1 class="font-display text-titulos">
               {
                 project.data.client
@@ -118,9 +121,11 @@ const jsonLd = {
       }
 
       <!-- 4. Video secundario -->
+      <!-- Desktop: 50px when the text block follows (its top margin collapses
+           into this one), otherwise keep the 120px gap before the media. -->
       {
         project.data.secondaryFramerateId && (
-          <div class="mb-16 md:mb-30">
+          <div class:list={["mb-16", hasLeadOrIntro ? "md:mb-12.5" : "md:mb-30"]}>
             <ProjectVideoPlayer
               framerateId={project.data.secondaryFramerateId}
               posterUrl={posterUrl}
@@ -131,16 +136,16 @@ const jsonLd = {
 
       <!-- 5. Intro | Descripción larga -->
       {
-        (project.data.lead || project.data.intro) && (
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 md:gap-x-7.5 mb-16 md:mb-30">
-            {project.data.lead && (
+        hasLeadOrIntro && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 md:gap-x-7.5 mb-16 md:mt-12.5 md:mb-12.5">
+            {lead && (
               <p class="text-destacados whitespace-pre-line md:max-w-[527px]">
-                {project.data.lead}
+                {lead}
               </p>
             )}
-            {project.data.intro && (
+            {intro && (
               <p class="md:col-start-2 text-cuerpo whitespace-pre-line">
-                {project.data.intro}
+                {intro}
               </p>
             )}
           </div>
