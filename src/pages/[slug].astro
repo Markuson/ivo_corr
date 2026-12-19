@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackNavigation from "../components/BackNavigation.astro";
 import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
-import MediaGalleryItem from "../components/MediaGalleryItem.astro";
+import MediaGallery from "../components/MediaGallery.astro";
 import ScrollHint from "../components/ScrollHint.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
@@ -25,8 +25,6 @@ const posterUrl = project.data.thumbnailId
   ? `https://res.cloudinary.com/${cloudName}/image/upload/w_1200,f_auto,q_auto/${project.data.thumbnailId}`
   : undefined;
 
-const firstPair = project.data.mediaItems.slice(0, 2);
-const remainingItems = project.data.mediaItems.slice(2);
 const lead = project.data.lead?.trim();
 const intro = project.data.intro?.trim();
 const hasLeadOrIntro = Boolean(lead || intro);
@@ -109,16 +107,12 @@ const jsonLd = {
         </div>
       </div>
 
-      <!-- 3. Primer par de imágenes/GIFs -->
-      {
-        firstPair.length > 0 && (
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-7.5 mb-3 md:mb-7.5">
-            {firstPair.map((item) => (
-              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
-            ))}
-          </div>
-        )
-      }
+      <!-- 3. Galería 1 (imágenes/GIFs) -->
+      <MediaGallery
+        items={project.data.galleryTop}
+        cloudName={cloudName}
+        class="mb-3 md:mb-7.5"
+      />
 
       <!-- 4. Video secundario -->
       <!-- Desktop: 50px when the text block follows (its top margin collapses
@@ -152,16 +146,8 @@ const jsonLd = {
         )
       }
 
-      <!-- 6. Resto de imágenes/GIFs en pares -->
-      {
-        remainingItems.length > 0 && (
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-7.5">
-            {remainingItems.map((item) => (
-              <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
-            ))}
-          </div>
-        )
-      }
+      <!-- 6. Galería 2 (imágenes/GIFs) -->
+      <MediaGallery items={project.data.galleryBottom} cloudName={cloudName} />
 
       <div class="mt-16 md:mt-30">
         <BackNavigation />

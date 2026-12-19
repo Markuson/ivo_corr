@@ -1,0 +1,27 @@
+---
+import MediaGalleryItem, { type MediaItem } from "./MediaGalleryItem.astro";
+
+export interface Props {
+  items: MediaItem[];
+  cloudName: string;
+  /** Extra classes for the grid wrapper (e.g. bottom margin). */
+  class?: string;
+}
+
+const { items, cloudName, class: className } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div
+      class:list={[
+        "grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-7.5",
+        className,
+      ]}
+    >
+      {items.map((item) => (
+        <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+      ))}
+    </div>
+  )
+}

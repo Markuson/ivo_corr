@@ -72,10 +72,23 @@ const globalSettings = defineCollection({
  * KEY ARCHITECTURE DECISIONS:
  * - framerateId: stores only the video ID, not the full embed URL
  * - thumbnailId: stores only the Cloudinary public_id, not the full CDN URL
- * - gifIds: array of Cloudinary public_ids for hover/gallery GIFs
+ * - galleryTop / galleryBottom: arrays of { type, publicId } (Cloudinary public_ids)
  * - No URL fields — components are responsible for URL construction
  * - Zod validates that no field accidentally contains a full URL
  */
+/**
+ * One gallery item: an image or animated GIF, by Cloudinary public_id only.
+ * Same shape as MediaGalleryItem's `MediaItem` prop.
+ */
+const galleryItems = z
+  .array(
+    z.object({
+      type: z.enum(['image', 'gif']),
+      publicId: cloudinaryId,
+    })
+  )
+  .default([]);
+
 const projects = defineCollection({
   type: 'data',
   schema: z.object({
@@ -89,7 +102,7 @@ const projects = defineCollection({
     framerateId: framerateId.optional(),
 
     // Secondary media — optional second framerate.tv video ID
-    // Rendered on the detail page mixed among mediaItems (images/GIFs).
+    // Rendered on the detail page between galleryTop and the intro text.
     secondaryFramerateId: framerateId.optional(),
 
     // Static thumbnail — Cloudinary public_id only (OPTIONAL — frontend has a fallback)
@@ -99,13 +112,11 @@ const projects = defineCollection({
     // Single hover GIF — plays on grid hover (OPTIONAL)
     hoverGifId: cloudinaryId.nullable().optional(),
 
-    // Mixed media gallery — images and GIFs, in editor-defined order
-    mediaItems: z.array(
-      z.object({
-        type: z.enum(['image', 'gif']),
-        publicId: cloudinaryId,
-      })
-    ).default([]),
+    // Gallery 1 — after the title, before the secondary video (editor-defined order)
+    galleryTop: galleryItems,
+
+    // Gallery 2 — after the intro text (editor-defined order)
+    galleryBottom: galleryItems,
 
     // Optional short intro shown left of the long description on the detail page
     lead: z.string().max(500).optional(),
