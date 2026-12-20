@@ -1,0 +1,39 @@
+{
+  "title": "Climate Sticker Pack",
+  "description": "The project began as a graphic exploration to create a physical sticker package. \n\nThe idea was to seek irony through direct and simple messages that would make people reflect on climate change and the role of individuals and companies in it.",
+  "client": "Test Client",
+  "year": "2024",
+  "framerateId": "9f774b38-a13b-499f-8e0a-de852e23bff7",
+  "thumbnailId": "portfolio/rhke8hly6oslnaz1fbye",
+  "galleryTop": [
+    {
+      "type": "gif",
+      "publicId": "portfolio/vw8myobgnsp67ebelv1w"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/alo9lk8mmzuviaryyby9"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/fjk5pryfdg9wymushshd"
+    }
+  ],
+  "galleryBottom": [
+    {
+      "type": "image",
+      "publicId": "portfolio/rhoh1o3gv3kfvumgmotl"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/la16wpnkxltrumgkwcht"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/aanzetxm0ndvqczgozty"
+    }
+  ],
+  "lead": "From Digital to Physical",
+  "intro": "This project was like a kind of collective therapy that would like to induce action. \n\nSources of inspiration were vintage packaging from the 60s and 70s, naive animated characters, and the graphic style of the game <i>Fallout</i>, among other references.\n\nOnce the sticker pack design was made, the next challenge was to craft it. I printed in sticker paper (vinyl would look better but hey, that's plastic) and made a packaging using onionskin and a pasteboard.\n",
+  "order": 3
+}
