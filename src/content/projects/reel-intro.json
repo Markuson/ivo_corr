@@ -15,6 +15,16 @@
       "publicId": "portfolio/szjecnsekkdsngichhmq"
     }
   ],
+  "galleryBottom": [
+    {
+      "type": "image",
+      "publicId": "portfolio/jysdafd0vxi50ftepwqi"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/zjnhltvipern5p7tc7yx"
+    }
+  ],
   "intro": "My intention was to play around with textures, highlights and shadows, using a colour palette that wasn't really obvious. I designed it in Adobe Illustrator and animated in After Effects.",
   "order": 2
 }
