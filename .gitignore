@@ -34,3 +34,13 @@ Thumbs.db
 *.sln
 *.sw?
 .vercel
+
+# Local tooling and working files
+/.agent/
+/.agents/
+/.claude/
+/.clinerules/
+/.opencode/
+/_bmad/
+/_bmad-output/
+/_docs/
