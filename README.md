@@ -89,7 +89,7 @@ src/
 └── styles/              Design tokens and global styles
 keystatic.config.ts      CMS forms
 vercel.json              Long-term caching for static assets
-docs/                    Admin access and contact form setup
+docs/                    Setup guides and original planning documents
 ```
 
 ## Running it locally
@@ -113,12 +113,16 @@ The site runs at `http://localhost:4321` and the admin at `http://127.0.0.1:4321
 | `PUBLIC_WEB3FORMS_KEY` | Sending the contact form |
 | `PUBLIC_KEYSTATIC_GITHUB_REPO` | Production only: the repository Keystatic edits |
 
-In production, Keystatic also needs its GitHub App credentials: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`. See [client access setup](docs/client-access-setup.md) for editor permissions and the contact form.
+In production, Keystatic also needs its GitHub App credentials: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`. See [client access setup](docs/client-access-setup.md) for editor permissions and the contact form. The Cloudinary account is covered in [Cloudinary setup](docs/cloudinary-setup.md).
 
 | Command | Action |
 | --- | --- |
 | `pnpm dev` | Start the development server |
 | `pnpm build` | Validate the content and build the site |
+
+## Planning documents
+
+The [product requirements, architecture and UX design](docs/planning/README.md) written before development are included, in Spanish. They show the starting point; some decisions changed along the way.
 
 ## Credits
 
