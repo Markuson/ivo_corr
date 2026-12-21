@@ -84,24 +84,28 @@ const home = defineCollection({
  * Access pattern: await getCollection('projects')
  *
  * KEY ARCHITECTURE DECISIONS:
- * - framerateId: stores only the video ID, not the full embed URL
+ * - mainAsset: a framerate.tv video ID, or an image/GIF as { type, publicId }.
+ *   Its { discriminant, value } shape is the one Keystatic's conditional field writes
  * - thumbnailId: stores only the Cloudinary public_id, not the full CDN URL
  * - galleryTop / galleryBottom: arrays of { type, publicId } (Cloudinary public_ids)
  * - No URL fields — components are responsible for URL construction
  * - Zod validates that no field accidentally contains a full URL
  */
 /**
- * One gallery item: an image or animated GIF, by Cloudinary public_id only.
+ * One image or animated GIF, by Cloudinary public_id only.
  * Same shape as MediaGalleryItem's `MediaItem` prop.
  */
-const galleryItems = z
-  .array(
-    z.object({
-      type: z.enum(['image', 'gif']),
-      publicId: cloudinaryId,
-    })
-  )
-  .default([]);
+const mediaItem = z.object({
+  type: z.enum(['image', 'gif']),
+  publicId: cloudinaryId,
+});
+
+const galleryItems = z.array(mediaItem).default([]);
+
+const mainAsset = z.discriminatedUnion('discriminant', [
+  z.object({ discriminant: z.literal('video'), value: framerateId }),
+  z.object({ discriminant: z.literal('image'), value: mediaItem }),
+]);
 
 const projects = defineCollection({
   type: 'data',
@@ -112,18 +116,19 @@ const projects = defineCollection({
     client: z.string().max(120).optional(),
     year: z.coerce.number().int().min(2000).max(2099).optional(),
 
-    // Primary media — framerate.tv ID only
-    framerateId: framerateId.optional(),
+    // Main asset — framerate.tv video, or Cloudinary image/GIF
+    mainAsset: mainAsset.optional(),
 
     // Secondary media — optional second framerate.tv video ID
     // Rendered on the detail page between galleryTop and the intro text.
     secondaryFramerateId: framerateId.optional(),
 
-    // Static thumbnail — Cloudinary public_id only (OPTIONAL — frontend has a fallback)
+    // Static thumbnail — Cloudinary public_id only (OPTIONAL — falls back to an
+    // image/GIF main asset, then to a placeholder)
     // Story 1.4: Uploaded directly to Cloudinary via the custom upload widget in Keystatic.
     thumbnailId: cloudinaryId.nullable().optional(),
 
-    // Single hover GIF — plays on grid hover (OPTIONAL)
+    // Single hover GIF — plays on grid hover (OPTIONAL, only for video main assets)
     hoverGifId: cloudinaryId.nullable().optional(),
 
     // Gallery 1 — after the title, before the secondary video (editor-defined order)

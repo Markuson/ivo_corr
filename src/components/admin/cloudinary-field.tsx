@@ -14,7 +14,8 @@
  * ARCHITECTURE RULES:
  * - This component is ONLY used inside the /keystatic admin routes (React territory).
  * - It must NEVER be imported by any public Astro page or component.
- * - The field stores ONLY the Cloudinary public_id string, never a full URL.
+ * - The fields store ONLY the Cloudinary public_id (plus the media type in
+ *   cloudinaryMediaField), never a full URL.
  * - The Git repository never touches binary media files.
  *
  * USAGE (in keystatic.config.ts):
@@ -34,6 +35,7 @@ import {
   uploadToCloudinary,
   validateUploadFile,
 } from './cloudinary-upload';
+import { mediaTypeFromFormat, parseGalleryItem, type GalleryItem } from './gallery-items';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -53,6 +55,8 @@ export interface CloudinaryFieldOptions {
   required?: boolean;
 }
 
+const DEFAULT_FORMATS = ['gif', 'jpg', 'jpeg', 'png', 'webp'];
+
 function buildPreviewUrl(publicId: string, cloudName: string): string {
   return buildCloudinaryImageUrl(publicId, cloudName, 'w_400,q_auto,f_auto');
 }
@@ -62,8 +66,9 @@ function buildPreviewUrl(publicId: string, cloudName: string): string {
 // ---------------------------------------------------------------------------
 
 interface UploadFieldInputProps {
+  /** public_id of the current file. */
   value: string | null;
-  onChange: (value: string | null) => void;
+  onChange: (item: GalleryItem | null) => void;
   autoFocus: boolean;
   forceValidation: boolean;
   label: string;
@@ -101,8 +106,7 @@ function UploadFieldInput({
 
       setError(null);
 
-      // Client-side size guard
-      const validationError = validateUploadFile(file, { maxFileSize });
+      const validationError = validateUploadFile(file, { maxFileSize, formats });
       if (validationError) {
         setError(validationError);
         // Reset the input so the user can try again
@@ -123,7 +127,7 @@ function UploadFieldInput({
         const result = await uploadToCloudinary(file, { ...config, folder, onProgress: setProgress });
 
         // Store only the public_id, never the full URL
-        onChange(result.publicId);
+        onChange({ type: mediaTypeFromFormat(result.format, file.type), publicId: result.publicId });
         setPreviewUrl(buildPreviewUrl(result.publicId, config.cloudName));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -134,7 +138,7 @@ function UploadFieldInput({
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     },
-    [folder, maxFileSize, onChange],
+    [folder, formats, maxFileSize, onChange],
   );
 
   const handleRemove = useCallback(() => {
@@ -310,7 +314,7 @@ export function cloudinaryField(options: CloudinaryFieldOptions): BasicFormField
     label,
     description,
     folder = 'portfolio',
-    formats = ['gif', 'jpg', 'jpeg', 'png', 'webp'],
+    formats = DEFAULT_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
     required = false,
   } = options;
@@ -344,6 +348,61 @@ export function cloudinaryField(options: CloudinaryFieldOptions): BasicFormField
     Input(props: FormFieldInputProps<string | null>) {
       return React.createElement(UploadFieldInput, {
         ...props,
+        onChange: (item) => props.onChange(item?.publicId ?? null),
+        label,
+        description,
+        folder,
+        formats,
+        maxFileSize,
+        required,
+      });
+    },
+
+    label,
+  };
+}
+
+/**
+ * Same upload UI as `cloudinaryField`, for a file that can be an image or an
+ * animated GIF. Stores `{ type, publicId }`; the type is detected on upload.
+ */
+export function cloudinaryMediaField(options: CloudinaryFieldOptions): BasicFormField<GalleryItem | null> {
+  const {
+    label,
+    description,
+    folder = 'portfolio',
+    formats = DEFAULT_FORMATS,
+    maxFileSize = DEFAULT_MAX_FILE_SIZE,
+    required = false,
+  } = options;
+
+  return {
+    kind: 'form',
+    formKind: undefined,
+
+    defaultValue() {
+      return null;
+    },
+
+    parse: parseGalleryItem,
+
+    serialize(value) {
+      return { value: value ?? undefined };
+    },
+
+    validate(value) {
+      if (required && !value) {
+        throw new Error(`${label} is required.`);
+      }
+      return value;
+    },
+
+    reader: { parse: parseGalleryItem },
+
+    Input(props: FormFieldInputProps<GalleryItem | null>) {
+      return React.createElement(UploadFieldInput, {
+        ...props,
+        value: props.value?.publicId ?? null,
         label,
         description,
         folder,

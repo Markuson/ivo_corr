@@ -1,5 +1,5 @@
 import { config, singleton, collection, fields } from "@keystatic/core";
-import { cloudinaryField } from "./src/components/admin/cloudinary-field";
+import { cloudinaryField, cloudinaryMediaField } from "./src/components/admin/cloudinary-field";
 import { cloudinaryGalleryField } from "./src/components/admin/cloudinary-gallery-field";
 
 export default config({
@@ -151,18 +151,39 @@ export default config({
           },
         }),
 
-        // --- Primary media (framerate.tv) ---
-        // ARCHITECTURE: Store only the framerate.tv video ID (not full URL).
-        // The component assembles: https://app.framerate.tv/videos/{framerateId}
-        framerateId: fields.text({
-          label: "framerate.tv Video ID",
-          description:
-            'The unique video identifier from framerate.tv (e.g. "abc123"). Do NOT paste the full URL.',
-          validation: { length: { min: 1, max: 200 } },
-        }),
+        // --- Main asset (framerate.tv video, or Cloudinary image/GIF) ---
+        // ARCHITECTURE: Store only the framerate.tv video ID or the Cloudinary
+        // public_id — never a full URL.
+        mainAsset: fields.conditional(
+          fields.select({
+            label: "Main Asset",
+            description: "What is shown at the top of the project page.",
+            options: [
+              { label: "Video", value: "video" },
+              { label: "Image / GIF", value: "image" },
+            ],
+            defaultValue: "video",
+          }),
+          {
+            video: fields.text({
+              label: "framerate.tv Video ID",
+              description:
+                'The unique video identifier from framerate.tv (e.g. "abc123"). Do NOT paste the full URL.',
+              validation: { length: { min: 1, max: 200 } },
+            }),
+            image: cloudinaryMediaField({
+              label: "Main Image / GIF",
+              description:
+                "Upload an image (JPG, PNG or WebP) or an animated GIF (max 15MB). It is shown full width, uncropped. " +
+                "A GIF also plays when a visitor hovers over this project in the grid; an image has no hover preview.",
+              folder: "portfolio/main",
+              required: true,
+            }),
+          },
+        ),
 
         // --- Secondary media (framerate.tv) ---
-        // OPTIONAL: Same architecture as framerateId. Rendered on the detail page
+        // OPTIONAL: Video ID only, like the main video. Rendered on the detail page
         // between Gallery 1 and the intro text.
         secondaryFramerateId: fields.text({
           label: "Secondary framerate.tv Video ID (optional)",
@@ -173,13 +194,13 @@ export default config({
 
         // --- Static thumbnail (WebP/JPG/PNG) ---
         // STORY 1.4: Uses the CloudinaryUploadField for direct browser-to-Cloudinary upload.
-        // OPTIONAL: If not set, the frontend renders a default fallback image.
+        // OPTIONAL: If not set, the grid uses the main image/GIF, or a placeholder.
         // ARCHITECTURE: Stores only Cloudinary public_id — never a full URL.
         thumbnailId: cloudinaryField({
           label: "Project Thumbnail",
           description:
             "Upload the static thumbnail image (JPG, WebP or PNG, max 15MB). " +
-            "If not set, a default placeholder will be shown on the site.",
+            "If not set, the main image or GIF is used; projects with a video show a placeholder.",
           folder: "portfolio/thumbnails",
           formats: ["jpg", "jpeg", "png", "webp"],
           maxFileSize: 15 * 1024 * 1024, // 15MB
@@ -188,12 +209,14 @@ export default config({
 
         // --- Hover GIF (single GIF that plays on grid hover) ---
         // Shown in the portfolio grid when the visitor hovers over this project.
+        // Ignored when the main asset is an image (no preview) or a GIF (plays itself).
         // ARCHITECTURE: Stores only Cloudinary public_id — never a full URL.
         hoverGifId: cloudinaryField({
           label: "Hover GIF",
           description:
             "Upload the animated GIF that plays when a visitor hovers over this project in the grid (max 15MB). " +
-            "Keep it short and punchy — it is the first impression.",
+            "Keep it short and punchy — it is the first impression. " +
+            "Only used when the main asset is a video.",
           folder: "portfolio/hover",
           formats: ["gif"],
           maxFileSize: 15 * 1024 * 1024, // 15MB

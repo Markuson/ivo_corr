@@ -1,5 +1,5 @@
 /**
- * Pure logic for the Cloudinary gallery field: parsing stored content,
+ * Pure logic for the Cloudinary media and gallery fields: parsing stored content,
  * serializing it back and reordering. Framework-free so it can be reasoned
  * about (and exercised) without React or Keystatic.
  *
@@ -19,7 +19,8 @@ function isMediaType(value: unknown): value is GalleryMediaType {
   return value === 'image' || value === 'gif';
 }
 
-function parseGalleryItem(value: unknown): GalleryItem | null {
+/** Narrows one stored item to `{ type, publicId }`; null when malformed. Never throws. */
+export function parseGalleryItem(value: unknown): GalleryItem | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   if (!('type' in value) || !('publicId' in value)) return null;
   const { type, publicId } = value;

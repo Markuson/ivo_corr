@@ -9,17 +9,32 @@ const { project } = Astro.props;
 const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
 const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
 
-const hasThumbnail = !!project.data.thumbnailId;
+const { mainAsset, thumbnailId, hoverGifId } = project.data;
+const mainImage = mainAsset?.discriminant === "image" ? mainAsset.value : null;
 
-const thumbnailUrl = hasThumbnail
-  ? `${baseUrl}/w_600,f_auto,q_auto/${project.data.thumbnailId}`
-  : null;
+// Without a thumbnail, show the main image (pg_1: only the first frame of a GIF).
+const thumbnailUrl = thumbnailId
+  ? `${baseUrl}/w_600,f_auto,q_auto/${thumbnailId}`
+  : mainImage
+    ? `${baseUrl}/pg_1,w_600,f_auto,q_auto/${mainImage.publicId}`
+    : null;
 
-const gifUrl = project.data.hoverGifId
-  ? `${baseUrl}/f_auto/${project.data.hoverGifId}`
-  : null;
+// Hover preview: a main GIF plays itself, a main image has none, and a main
+// video uses the project's hover GIF.
+function getGifUrl() {
+  if (mainImage) {
+    return mainImage.type === "gif"
+      ? `${baseUrl}/w_600,f_auto,q_auto/${mainImage.publicId}`
+      : null;
+  }
+  return hoverGifId ? `${baseUrl}/f_auto/${hoverGifId}` : null;
+}
 
-const blurId = project.data.hoverGifId || project.data.thumbnailId;
+const gifUrl = getGifUrl();
+
+const blurId = mainImage
+  ? thumbnailId || mainImage.publicId
+  : hoverGifId || thumbnailId;
 const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${blurId}` : null;
 ---
 
@@ -48,7 +63,11 @@ const blurUrl = blurId ? `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${blurId}` : 
         loading="lazy"
         decoding="async"
         data-gif={gifUrl}
-        class="relative block w-full group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-300 group-hover:opacity-0 motion-reduce:group-hover:opacity-100"
+        class:list={[
+          "relative block w-full group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-300",
+          !thumbnailId && "h-full object-cover",
+          gifUrl && "group-hover:opacity-0 motion-reduce:group-hover:opacity-100",
+        ]}
         onerror="this.onerror=null;var p=this.parentElement;if(p){p.style.display='flex';p.style.alignItems='center';p.style.justifyContent='center';p.style.aspectRatio='16 / 9';p.querySelectorAll('img').forEach(function(i){i.style.display='none'})};var f=this.parentElement&&this.parentElement.querySelector('.pf-fallback');if(f){f.style.display='block';f.style.width='48px';f.style.height='48px'}"
       />
     ) : (

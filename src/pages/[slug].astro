@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackNavigation from "../components/BackNavigation.astro";
 import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
+import ProjectMainImage from "../components/ProjectMainImage.astro";
 import MediaGallery from "../components/MediaGallery.astro";
 import ScrollHint from "../components/ScrollHint.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
@@ -21,9 +22,20 @@ if (!project) {
 
 const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
 
-const posterUrl = project.data.thumbnailId
-  ? `https://res.cloudinary.com/${cloudName}/image/upload/w_1200,f_auto,q_auto/${project.data.thumbnailId}`
-  : undefined;
+const { mainAsset, thumbnailId } = project.data;
+const mainVideoId =
+  mainAsset?.discriminant === "video" ? mainAsset.value : undefined;
+const mainImage =
+  mainAsset?.discriminant === "image" ? mainAsset.value : undefined;
+
+// Still image for the video poster and social sharing. Without a thumbnail it
+// falls back to the main image (pg_1: only the first frame of a GIF).
+const imageBaseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
+const posterUrl = thumbnailId
+  ? `${imageBaseUrl}/w_1200,f_auto,q_auto/${thumbnailId}`
+  : mainImage
+    ? `${imageBaseUrl}/pg_1,w_1200,f_auto,q_auto/${mainImage.publicId}`
+    : undefined;
 
 const lead = project.data.lead?.trim();
 const intro = project.data.intro?.trim();
@@ -43,11 +55,16 @@ const pageDescription = singleLineDescription
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "VideoObject",
+  "@type": mainImage ? "CreativeWork" : "VideoObject",
   name: project.data.title,
   description: singleLineDescription ?? undefined,
   ...(posterUrl ? { thumbnailUrl: posterUrl } : {}),
-  ...(project.data.year ? { uploadDate: `${project.data.year}-01-01` } : {}),
+  ...(project.data.year
+    ? {
+        [mainImage ? "dateCreated" : "uploadDate"]:
+          `${project.data.year}-01-01`,
+      }
+    : {}),
   url: new URL(`/${project.id}`, Astro.site).toString(),
 };
 ---
@@ -66,15 +83,25 @@ const jsonLd = {
   <main class="pb-16">
     <ScrollHint id="project-scroll-hint" class="hidden md:block bottom-20!" />
 
-    <!-- 1. Video principal — full width -->
+    <!-- 1. Asset principal (video o imagen/GIF) — full width -->
     {
-      project.data.framerateId && (
+      mainAsset && (
         <div class="pt-12 md:pt-0 mb-7.5 md:mb-12.5">
-          <ProjectVideoPlayer
-            framerateId={project.data.framerateId}
-            posterUrl={posterUrl}
-            projectId={project.id}
-          />
+          {mainVideoId && (
+            <ProjectVideoPlayer
+              framerateId={mainVideoId}
+              posterUrl={posterUrl}
+              projectId={project.id}
+            />
+          )}
+          {mainImage && (
+            <ProjectMainImage
+              mediaItem={mainImage}
+              cloudName={cloudName}
+              alt={project.data.title}
+              projectId={project.id}
+            />
+          )}
         </div>
       )
     }
