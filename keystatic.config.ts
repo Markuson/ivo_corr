@@ -18,10 +18,24 @@ export default config({
   // Only the content the client edits; Keystatic has no option to hide the
   // dashboard's branch section (see docs/client-access-setup.md).
   ui: {
-    navigation: ["globalSettings", "projects"],
+    navigation: ["home", "globalSettings", "projects"],
   },
 
   singletons: {
+    home: singleton({
+      label: "Home",
+      path: "src/content/home/",
+      format: { data: "json" },
+      schema: {
+        // ARCHITECTURE: Store only the framerate.tv video ID (not full URL).
+        framerateId: fields.text({
+          label: "Home Video (framerate.tv Video ID)",
+          description:
+            'The video shown at the top of the homepage. It is independent from the projects. Enter only the video ID (e.g. "abc123"), not the full URL.',
+          validation: { length: { min: 1, max: 200 } },
+        }),
+      },
+    }),
     globalSettings: singleton({
       label: "Global Settings (About Me & Contact)",
       path: "src/content/global-settings/",

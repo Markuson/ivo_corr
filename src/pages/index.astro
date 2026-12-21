@@ -4,11 +4,10 @@ import HeroScrollMorph from "../components/HeroScrollMorph.astro";
 import CustomLoader from "../components/CustomLoader.astro";
 import ProjectGrid from "../components/ProjectGrid.astro";
 import VideoMuteButton from "../components/VideoMuteButton.astro";
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
 
-const projects = await getCollection("projects");
-const heroProject = projects.sort((a, b) => a.data.order - b.data.order)[0];
-const heroVideoId = heroProject?.data.framerateId;
+const home = await getEntry("home", "index");
+const heroVideoId = home?.data.framerateId;
 
 import globalSettings from "../content/global-settings/index.json";
 

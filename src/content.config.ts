@@ -65,6 +65,20 @@ const globalSettings = defineCollection({
 });
 
 /**
+ * Home — backed by the Keystatic `home` singleton.
+ * Physical path: src/content/home/index.json
+ * Access pattern: await getEntry('home', 'index')
+ *
+ * The hero video belongs to the home page itself, not to any project.
+ */
+const home = defineCollection({
+  type: 'data',
+  schema: z.object({
+    framerateId: framerateId.optional(),
+  }),
+});
+
+/**
  * Projects collection — backed by the Keystatic `projects` collection.
  * Physical path: src/content/projects/{slug}/index.json
  * Access pattern: await getCollection('projects')
@@ -134,5 +148,6 @@ const projects = defineCollection({
 // ---------------------------------------------------------------------------
 export const collections = {
   'global-settings': globalSettings,
+  home,
   projects,
 };
