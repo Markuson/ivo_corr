@@ -1,0 +1,27 @@
+---
+import MediaGalleryItem, { type MediaItem } from "./MediaGalleryItem.astro";
+
+export interface Props {
+  mediaItem: MediaItem;
+  cloudName: string;
+  alt: string;
+  projectId: string;
+}
+
+const { mediaItem, cloudName, alt, projectId } = Astro.props;
+---
+
+<!-- Shares its transition name with the grid thumbnail, like the video player. -->
+<div
+  class="relative w-full overflow-hidden"
+  transition:name={`project-thumb-${projectId}`}
+  transition:animate="morph"
+>
+  <MediaGalleryItem
+    mediaItem={mediaItem}
+    cloudName={cloudName}
+    maxWidth={mediaItem.type === "gif" ? 1200 : 1920}
+    alt={alt}
+    loading="eager"
+  />
+</div>

@@ -3,7 +3,10 @@
   "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec convallis rutrum faucibus. In vel luctus elit. Cras hendrerit turpis in erat condimentum, egestas cursus odio pellentesque. Maecenas eros lorem, commodo ut suscipit pretium, laoreet vitae eros. Duis et facilisis purus. Integer ut nisi sapien. Aliquam pharetra ornare quam quis pharetra.",
   "client": "Test Client",
   "year": "2000",
-  "framerateId": "dfd49a34-e211-49d3-9033-767e85350743",
+  "mainAsset": {
+    "discriminant": "video",
+    "value": "dfd49a34-e211-49d3-9033-767e85350743"
+  },
   "thumbnailId": "portfolio/zyalcahtps1thhhpxtgy",
   "hoverGifId": "portfolio/fuyrcijktemivfgz6kej",
   "galleryTop": [
