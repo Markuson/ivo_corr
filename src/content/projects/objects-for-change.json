@@ -1,0 +1,50 @@
+{
+  "title": "Objects for Change",
+  "description": "For this project, I took a few 2d illustrations and turned them into 3D. The topic of the illustrations was objects related to famous thinkers.",
+  "year": "2025",
+  "mainAsset": {
+    "discriminant": "video",
+    "value": "-"
+  },
+  "thumbnailId": "portfolio/twdr4s4tah69deoe8jzy",
+  "hoverGifId": "portfolio/g4squiduwma1nhrikkmi",
+  "galleryTop": [
+    {
+      "type": "gif",
+      "publicId": "portfolio/imc1lskoq9qkksncvjy2"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/kyuggwy5zwa9uasyz6ca"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/wwsapiqi4ixjhtsu2nyp"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/cyakevmg9chryxy1oap3"
+    }
+  ],
+  "galleryBottom": [
+    {
+      "type": "image",
+      "publicId": "portfolio/cbe3f8tu0zkjng8ftdv7"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/dv3va9pl5s0rvksmt11f"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/ltlxzcc8ndossvqfhtu8"
+    },
+    {
+      "type": "image",
+      "publicId": "portfolio/f88oz2rerotc8xbqwso3"
+    }
+  ],
+  "lead": "From 2D to 3D",
+  "intro": "My goal was to adapt the hand-drawn style to Blender, using also grease pencil to mimic the written words. The thinkers and activists portrayed are Donna Haraway, Dolores Ibarruri, Marsha P. Johnson, Angela Davis and Berta Cáceres. Original illustrations by @laulopezarts",
+  "order": 100
+}
