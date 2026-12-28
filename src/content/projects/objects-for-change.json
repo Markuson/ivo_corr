@@ -3,8 +3,11 @@
   "description": "For this project, I took a few 2d illustrations and turned them into 3D. The topic of the illustrations was objects related to famous thinkers.",
   "year": "2025",
   "mainAsset": {
-    "discriminant": "video",
-    "value": "-"
+    "discriminant": "image",
+    "value": {
+      "type": "gif",
+      "publicId": "portfolio/awhcvmvlfnogzxtggpru"
+    }
   },
   "thumbnailId": "portfolio/twdr4s4tah69deoe8jzy",
   "hoverGifId": "portfolio/g4squiduwma1nhrikkmi",
