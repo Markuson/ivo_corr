@@ -11,6 +11,20 @@
   },
   "thumbnailId": "portfolio/taubmofl6ygtavuji3rw",
   "hoverGifId": "portfolio/cdppwz47ku74o53trmnv",
+  "galleryTop": [
+    {
+      "type": "gif",
+      "publicId": "portfolio/k2u8a0kuirpz7jvaggmw"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/qi6ltdk0peq3knoummrc"
+    },
+    {
+      "type": "gif",
+      "publicId": "portfolio/qlhtgprpk9t9vd9ibeex"
+    }
+  ],
   "galleryBottom": [
     {
       "type": "image",
