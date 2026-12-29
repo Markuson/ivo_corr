@@ -174,7 +174,7 @@ export default config({
             image: cloudinaryMediaField({
               label: "Main Image / GIF",
               description:
-                "Upload an image (JPG, PNG or WebP) or an animated GIF (max 15MB). It is shown full width, uncropped. " +
+                "Upload an image (JPG, PNG or WebP) or an animated GIF (max 10MB). It is shown full width, uncropped. " +
                 "A GIF also plays when a visitor hovers over this project in the grid; an image has no hover preview.",
               folder: "portfolio/main",
               required: true,
@@ -199,11 +199,11 @@ export default config({
         thumbnailId: cloudinaryField({
           label: "Project Thumbnail",
           description:
-            "Upload the static thumbnail image (JPG, WebP or PNG, max 15MB). " +
+            "Upload the static thumbnail image (JPG, WebP or PNG, max 10MB). " +
             "If not set, the main image or GIF is used; projects with a video show a placeholder.",
           folder: "portfolio/thumbnails",
           formats: ["jpg", "jpeg", "png", "webp"],
-          maxFileSize: 15 * 1024 * 1024, // 15MB
+          maxFileSize: 10 * 1024 * 1024, // 10MB
           required: false, // Optional — frontend has a fallback
         }),
 
@@ -214,12 +214,12 @@ export default config({
         hoverGifId: cloudinaryField({
           label: "Hover GIF",
           description:
-            "Upload the animated GIF that plays when a visitor hovers over this project in the grid (max 15MB). " +
+            "Upload the animated GIF that plays when a visitor hovers over this project in the grid (max 10MB). " +
             "Keep it short and punchy — it is the first impression. " +
             "Only used when the main asset is a video.",
           folder: "portfolio/hover",
           formats: ["gif"],
-          maxFileSize: 15 * 1024 * 1024, // 15MB
+          maxFileSize: 10 * 1024 * 1024, // 10MB
           required: false,
         }),
 

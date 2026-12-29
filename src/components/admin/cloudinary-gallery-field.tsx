@@ -48,7 +48,7 @@ export interface CloudinaryGalleryFieldOptions {
   folder?: string;
   /** Accepted file formats. */
   formats?: string[];
-  /** Max file size in bytes per file. Defaults to 15MB. */
+  /** Max file size in bytes per file. Defaults to 10MB. */
   maxFileSize?: number;
 }
 

@@ -8,7 +8,8 @@
  * ADMIN ONLY: never import this from a public Astro page or component.
  */
 
-export const DEFAULT_MAX_FILE_SIZE = 15 * 1024 * 1024; // 15 MB
+/** Cloudinary cannot transform images over 10 MB on the current plan. */
+export const DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 const MIME_MAP: Record<string, string> = {
   gif: 'image/gif',

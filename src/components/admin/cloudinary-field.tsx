@@ -49,7 +49,7 @@ export interface CloudinaryFieldOptions {
   folder?: string;
   /** Accepted MIME types or extensions shown in the file picker. */
   formats?: string[];
-  /** Max file size in bytes. Defaults to 15MB. */
+  /** Max file size in bytes. Defaults to 10MB. */
   maxFileSize?: number;
   /** Whether the field is required. */
   required?: boolean;
