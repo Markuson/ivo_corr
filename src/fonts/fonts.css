@@ -5,8 +5,13 @@
  *   public/fonts/neue-montreal/
  *   public/fonts/editorial-new/
  *
- * Neue Montreal — Klim Type Foundry
+ * Neue Montreal — Pangram Pangram
  * Editorial New — Pangram Pangram
+ *
+ * Neue Montreal is loaded in Light (body text), Italic, Semibold and Semibold
+ * Italic (emphasis). There is no Light Italic, so italics use the 400 cut.
+ *
+ * The Neue Montreal files are subset to Latin characters to keep them small.
  *
  * Editorial New is only available as its Italic cut, so every display text
  * renders italic without needing the `italic` utility.
@@ -14,12 +19,35 @@
 
 @font-face {
   font-family: 'Neue Montreal';
-  src: url('/fonts/neue-montreal/NeueMontreal-Regular.woff2') format('woff2');
-  font-weight: 400;
+  src: url('/fonts/neue-montreal/NeueMontreal-Light.woff2') format('woff2');
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/neue-montreal/NeueMontreal-SemiboldItalic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'Editorial New';
