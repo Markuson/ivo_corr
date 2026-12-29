@@ -6,16 +6,11 @@
     "discriminant": "image",
     "value": {
       "type": "image",
-      "publicId": "portfolio/efrmzrefwq3jzn1hyq4k"
+      "publicId": "portfolio/altrhtlzwfnw3uflsaef"
     }
   },
   "thumbnailId": "portfolio/taubmofl6ygtavuji3rw",
-  "galleryTop": [
-    {
-      "type": "gif",
-      "publicId": "portfolio/mz4ig5miq37e6abinp0o"
-    }
-  ],
+  "hoverGifId": "portfolio/cdppwz47ku74o53trmnv",
   "galleryBottom": [
     {
       "type": "image",
