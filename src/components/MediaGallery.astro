@@ -1,26 +1,37 @@
 ---
 import MediaGalleryItem, { type MediaItem } from "./MediaGalleryItem.astro";
+import { groupByOrientation, isPortrait } from "../lib/media-orientation";
 
 export interface Props {
   items: MediaItem[];
   cloudName: string;
-  /** Extra classes for the grid wrapper (e.g. bottom margin). */
+  /** Extra classes for the gallery wrapper (e.g. bottom margin). */
   class?: string;
 }
 
 const { items, cloudName, class: className } = Astro.props;
+
+const portraits = await Promise.all(
+  items.map((item) => isPortrait(cloudName, item.publicId)),
+);
+const runs = groupByOrientation(items, portraits);
 ---
 
+<!-- Desktop: portrait media in three columns, the rest in two. -->
 {
-  items.length > 0 && (
-    <div
-      class:list={[
-        "grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-7.5",
-        className,
-      ]}
-    >
-      {items.map((item) => (
-        <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+  runs.length > 0 && (
+    <div class:list={["flex flex-col gap-3 md:gap-7.5", className]}>
+      {runs.map((run) => (
+        <div
+          class:list={[
+            "grid grid-cols-1 gap-3 md:gap-7.5",
+            run.portrait ? "md:grid-cols-3" : "md:grid-cols-2",
+          ]}
+        >
+          {run.items.map((item) => (
+            <MediaGalleryItem mediaItem={item} cloudName={cloudName} />
+          ))}
+        </div>
       ))}
     </div>
   )
