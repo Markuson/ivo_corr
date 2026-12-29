@@ -20,11 +20,12 @@ const thumbnailUrl = thumbnailId
     : null;
 
 // Hover preview: a main GIF plays itself, a main image has none, and a main
-// video uses the project's hover GIF.
+// video uses the project's hover GIF. GIFs are not resized: long animations
+// would exceed Cloudinary's 50-megapixel limit and fail to load.
 function getGifUrl() {
   if (mainImage) {
     return mainImage.type === "gif"
-      ? `${baseUrl}/w_600,f_auto,q_auto/${mainImage.publicId}`
+      ? `${baseUrl}/f_auto/${mainImage.publicId}`
       : null;
   }
   return hoverGifId ? `${baseUrl}/f_auto/${hoverGifId}` : null;

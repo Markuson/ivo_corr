@@ -7,6 +7,7 @@ export interface MediaItem {
 export interface Props {
   mediaItem: MediaItem;
   cloudName: string;
+  /** Delivery width for images. GIFs keep their original size. */
   maxWidth?: number;
   alt?: string;
   loading?: "lazy" | "eager";
@@ -21,7 +22,11 @@ const {
 } = Astro.props;
 const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
 
-const src = `${baseUrl}/w_${maxWidth},f_auto,q_auto/${mediaItem.publicId}`;
+// GIFs are never resized: Cloudinary counts the pixels of every frame and
+// answers 400 when the resized animation exceeds 50 megapixels.
+const transform =
+  mediaItem.type === "gif" ? "f_auto" : `w_${maxWidth},f_auto,q_auto`;
+const src = `${baseUrl}/${transform}/${mediaItem.publicId}`;
 const blurSrc = `${baseUrl}/w_40,c_fill,e_blur:600,f_auto/${mediaItem.publicId}`;
 ---
 
