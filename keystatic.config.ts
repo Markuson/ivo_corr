@@ -130,7 +130,7 @@ export default config({
         description: fields.text({
           label: "Short Description",
           multiline: true,
-          description: "Brief description shown in the portfolio grid.",
+          description: "Brief description shown next to the title on the project detail page. Use **bold** and _italic_.",
           validation: { isRequired: true, length: { min: 10, max: 500 } },
         }),
         client: fields.text({
@@ -247,13 +247,14 @@ export default config({
           label: "Intro (optional)",
           multiline: true,
           description:
-            "Short highlighted text shown on the left, next to the long description, on the project detail page.",
+            "Short highlighted text shown on the left, next to the long description, on the project detail page. Use **bold** and _italic_.",
           validation: { length: { max: 500 } },
         }),
         intro: fields.text({
           label: "Long Description (optional)",
           multiline: true,
-          description: "Extended description shown on the right of the project detail page.",
+          description:
+            "Extended description shown on the right of the project detail page. Use **bold** and _italic_.",
           validation: { length: { max: 3000 } },
         }),
 

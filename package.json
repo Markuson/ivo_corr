@@ -11,7 +11,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test \"src/**/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/markdoc": "^0.14.2",
