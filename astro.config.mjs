@@ -7,9 +7,14 @@ import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
+// On Vercel this is the production custom domain, or the *.vercel.app one until
+// a domain is assigned. Share images and canonical URLs need a live domain.
+const productionHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'ivocorr.com';
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://ivocorr.com',
+  site: `https://${productionHost}`,
   // Static output with per-route SSR for the Keystatic admin at /keystatic.
   output: 'static',
   adapter: vercel(),

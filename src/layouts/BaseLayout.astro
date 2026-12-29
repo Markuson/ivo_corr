@@ -23,6 +23,9 @@ const {
   ogType = "website",
 } = Astro.props;
 
+// Pages without their own image share the site-wide one (1200x630).
+const shareImage = ogImage ?? new URL("/og-image.jpg", Astro.site).toString();
+
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const isInfoPage = /^\/info\/?$/.test(Astro.url.pathname);
 ---
@@ -51,15 +54,16 @@ const isInfoPage = /^\/info\/?$/.test(Astro.url.pathname);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="ivocorr" />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && <meta property="og:image:width" content="1200" />}
-    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image" content={shareImage} />
+    {!ogImage && <meta property="og:image:width" content="1200" />}
+    {!ogImage && <meta property="og:image:height" content="630" />}
+    {!ogImage && <meta property="og:image:alt" content="Ivan Correyero, Motion Designer & Video Editor" />}
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    <meta name="twitter:image" content={shareImage} />
 
     <!-- Font preloads (prevent FOIT before CSS is parsed) -->
     <link rel="preload" href="/fonts/neue-montreal/NeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
