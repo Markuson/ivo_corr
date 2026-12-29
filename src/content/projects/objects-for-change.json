@@ -5,30 +5,11 @@
   "mainAsset": {
     "discriminant": "image",
     "value": {
-      "type": "gif",
-      "publicId": "portfolio/awhcvmvlfnogzxtggpru"
+      "type": "image",
+      "publicId": "portfolio/qlxqwfj6btccn4bxrizp"
     }
   },
-  "thumbnailId": "portfolio/twdr4s4tah69deoe8jzy",
-  "hoverGifId": "portfolio/g4squiduwma1nhrikkmi",
-  "galleryTop": [
-    {
-      "type": "gif",
-      "publicId": "portfolio/imc1lskoq9qkksncvjy2"
-    },
-    {
-      "type": "gif",
-      "publicId": "portfolio/kyuggwy5zwa9uasyz6ca"
-    },
-    {
-      "type": "gif",
-      "publicId": "portfolio/wwsapiqi4ixjhtsu2nyp"
-    },
-    {
-      "type": "gif",
-      "publicId": "portfolio/cyakevmg9chryxy1oap3"
-    }
-  ],
+  "thumbnailId": "portfolio/hl3pxqg7pojo2gdmbraq",
   "galleryBottom": [
     {
       "type": "image",
