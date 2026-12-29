@@ -5,6 +5,10 @@ import ProjectVideoPlayer from "../components/ProjectVideoPlayer.astro";
 import ProjectMainImage from "../components/ProjectMainImage.astro";
 import MediaGallery from "../components/MediaGallery.astro";
 import ScrollHint from "../components/ScrollHint.astro";
+import {
+  renderInlineMarkdown,
+  stripInlineMarkdown,
+} from "../lib/inline-markdown";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export async function getStaticPaths() {
@@ -45,8 +49,8 @@ const pageTitle = project.data.client
   ? `${project.data.client} - ${project.data.title} — ivocorr`
   : `${project.data.title} — ivocorr`;
 
-const singleLineDescription = project.data.description
-  ?.replace(/\s+/g, " ")
+const singleLineDescription = stripInlineMarkdown(project.data.description)
+  .replace(/\s+/g, " ")
   .trim();
 
 const pageDescription = singleLineDescription
@@ -57,7 +61,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": mainImage ? "CreativeWork" : "VideoObject",
   name: project.data.title,
-  description: singleLineDescription ?? undefined,
+  description: singleLineDescription,
   ...(posterUrl ? { thumbnailUrl: posterUrl } : {}),
   ...(project.data.year
     ? {
@@ -128,9 +132,10 @@ const jsonLd = {
           </div>
         </div>
         <div class="flex items-start">
-          <p class="text-destacados whitespace-pre-line">
-            {project.data.description?.trim()}
-          </p>
+          <p
+            class="text-destacados whitespace-pre-line"
+            set:html={renderInlineMarkdown(project.data.description.trim())}
+          />
         </div>
       </div>
 
@@ -160,14 +165,16 @@ const jsonLd = {
         hasLeadOrIntro && (
           <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 md:gap-x-7.5 mb-16 md:mt-12.5 md:mb-12.5">
             {lead && (
-              <p class="text-subtitulos whitespace-pre-line md:max-w-[527px]">
-                {lead}
-              </p>
+              <p
+                class="text-subtitulos whitespace-pre-line md:max-w-[527px]"
+                set:html={renderInlineMarkdown(lead)}
+              />
             )}
             {intro && (
-              <p class="md:col-start-2 text-destacados whitespace-pre-line">
-                {intro}
-              </p>
+              <p
+                class="md:col-start-2 text-destacados whitespace-pre-line"
+                set:html={renderInlineMarkdown(intro)}
+              />
             )}
           </div>
         )
