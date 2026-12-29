@@ -5,12 +5,11 @@
   "mainAsset": {
     "discriminant": "image",
     "value": {
-      "type": "image",
-      "publicId": "portfolio/altrhtlzwfnw3uflsaef"
+      "type": "gif",
+      "publicId": "portfolio/hf8ltsaxwxrlcrclyegw"
     }
   },
   "thumbnailId": "portfolio/taubmofl6ygtavuji3rw",
-  "hoverGifId": "portfolio/cdppwz47ku74o53trmnv",
   "galleryTop": [
     {
       "type": "gif",
